@@ -16,6 +16,10 @@
   "bin": {
     "react-creator": "./dist/index.js"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rivailJunior/react-creator-cmd"
+  },
   "author": "Rivail Pinto",
   "license": "ISC",
   "dependencies": {

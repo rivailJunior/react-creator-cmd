@@ -123,7 +123,7 @@ Pre-select stack choices so your team shares the same defaults without repeating
 - Keys match the CLI flag names (`unit`, `e2e`, `lint`, `ui`, `docker`, `storybook`, `auth`, `orm`; `name` is optional)
 - **Precedence:** explicit CLI flags > local `.reactcreatorrc` > `~/.reactcreatorrc` > interactive prompt
 - With every key set, the prompts are skipped entirely (same as passing all flags)
-- Generated projects include their own `.reactcreatorrc` manifest recording the chosen stack
+- Generated projects include their own `.reactcreatorrc` manifest recording the chosen stack plus a `templateVersion` marker (used by the upcoming `upgrade` command)
 
 ### Features
 

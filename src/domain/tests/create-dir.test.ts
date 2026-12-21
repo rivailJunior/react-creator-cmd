@@ -216,7 +216,9 @@ describe('Create Folder From Template', () => {
     const rcPath = path.join(destinationPath, '.reactcreatorrc');
     expect(fs.existsSync(rcPath)).toBe(true);
     const rc = JSON.parse(fs.readFileSync(rcPath, 'utf-8'));
-    expect(rc).toEqual({
+    expect(rc.templateVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    const { templateVersion, ...stack } = rc;
+    expect(stack).toEqual({
       unit: 'vitest',
       e2e: 'playwright',
       lint: 'biome',

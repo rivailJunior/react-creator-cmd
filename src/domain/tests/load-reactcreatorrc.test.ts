@@ -78,7 +78,11 @@ describe('loadReactcreatorrc', () => {
   });
 
   it('should ignore unknown keys for forward compatibility', () => {
-    writeRc(cwdDir, { unit: 'vitest', futureOption: 'whatever' });
+    writeRc(cwdDir, {
+      unit: 'vitest',
+      futureOption: 'whatever',
+      templateVersion: '2.4.0',
+    });
     expect(loadReactcreatorrc(cwdDir, homeDir)).toEqual({ unit: 'vitest' });
   });
 

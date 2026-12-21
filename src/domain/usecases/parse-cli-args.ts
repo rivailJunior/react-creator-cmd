@@ -10,6 +10,7 @@ export interface CliFlags {
   storybook?: string;
   auth?: string;
   orm?: string;
+  upgrade?: boolean;
 }
 
 const VALID_UNITS = ['vitest', 'jest'] as const;
@@ -46,7 +47,7 @@ export const validateOption = <T extends string>(
 };
 
 export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
-  const { values } = parseArgs({
+  const { values, positionals } = parseArgs({
     args: argv.slice(2),
     options: {
       name: { type: 'string' },
@@ -58,11 +59,15 @@ export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
       storybook: { type: 'string' },
       auth: { type: 'string' },
       orm: { type: 'string' },
+      upgrade: { type: 'boolean' },
     },
+    allowPositionals: true,
     strict: false,
   });
 
   return {
+    // `react-creator-cmd upgrade` or `--upgrade`
+    upgrade: positionals[0] === 'upgrade' || values.upgrade === true,
     name: values.name as string | undefined,
     unit: validateOption(
       values.unit as string | undefined,

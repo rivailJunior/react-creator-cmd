@@ -18,17 +18,20 @@ export default class MainController implements IBaseController {
     const data: InitializeT = await this.Adapter.init();
 
     switch (data.operation) {
-      case "create-project":
+      case 'create-project':
         await this.commandLine.createProjectFromTemplate(
           data?.projectName,
-          data
+          data,
         );
         return await handleProjectFeedback(data?.projectName);
-      case "create-module":
+      case 'create-module':
         await this.commandLine.createModuleFromTemplate();
         return await handleSuccessFeedback();
-      case "create-route":
+      case 'create-route':
         await this.commandLine.createRouteFromTemplate(data?.routeName);
+        return await handleSuccessFeedback();
+      case 'upgrade':
+        await this.commandLine.upgradeProjectFromTemplate();
         return await handleSuccessFeedback();
     }
   }

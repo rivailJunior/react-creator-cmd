@@ -14,8 +14,9 @@ export type TCreateProjectData = {
 export interface ICommandLine {
   createProjectFromTemplate: (
     folderName: string,
-    data: TCreateProjectData
+    data: TCreateProjectData,
   ) => Promise<any>;
   createRouteFromTemplate: (routeName: string) => Promise<any>;
   createModuleFromTemplate: () => Promise<any>;
+  upgradeProjectFromTemplate: () => Promise<any>;
 }

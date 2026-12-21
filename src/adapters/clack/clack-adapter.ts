@@ -37,6 +37,11 @@ export default class ClackAdapter implements IAdapterExecutor {
 
   async init() {
     try {
+      // `react-creator-cmd upgrade` runs non-interactively inside a
+      // generated project — check before the create-project fast path.
+      if (this.flags.upgrade) {
+        return { operation: ClackOperations.UPGRADE } as any;
+      }
       if (hasAllFlags(this.flags)) {
         return await createProject(this.flags);
       }

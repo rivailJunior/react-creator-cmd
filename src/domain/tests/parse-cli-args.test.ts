@@ -34,6 +34,8 @@ describe('parseCliArgs', () => {
         'storybook',
         '--auth',
         'nextauth',
+        '--orm',
+        'prisma',
       ]),
     );
     expect(result).toEqual({
@@ -45,6 +47,7 @@ describe('parseCliArgs', () => {
       docker: 'docker',
       storybook: 'storybook',
       auth: 'nextauth',
+      orm: 'prisma',
     });
   });
 
@@ -107,6 +110,12 @@ describe('parseCliArgs', () => {
       'Invalid --auth value "clerk". Valid options: nextauth, none',
     );
   });
+
+  it('should throw on invalid --orm value', () => {
+    expect(() => parseCliArgs(buildArgv(['--orm', 'typeorm']))).toThrow(
+      'Invalid --orm value "typeorm". Valid options: prisma, drizzle, none',
+    );
+  });
 });
 
 describe('hasAllFlags', () => {
@@ -120,6 +129,7 @@ describe('hasAllFlags', () => {
       docker: 'docker',
       storybook: 'storybook',
       auth: 'nextauth',
+      orm: 'prisma',
     };
     expect(hasAllFlags(flags)).toBe(true);
   });

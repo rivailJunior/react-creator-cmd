@@ -30,6 +30,16 @@ export const generateReadme = (
     options.auth === 'nextauth'
       ? '\n- **Auth.js (NextAuth v5)** — GitHub OAuth, middleware session handling, `/signin` page'
       : '';
+  const ormLine =
+    options.orm === 'prisma'
+      ? '\n- **Prisma** — Type-safe ORM, schema in `prisma/schema.prisma`, client in `src/lib/prisma.ts`'
+      : options.orm === 'drizzle'
+        ? '\n- **Drizzle** — Lightweight SQL-like ORM, schema in `src/db/schema.ts`, client in `src/db/index.ts`'
+        : '';
+  const ormScript =
+    options.orm !== 'none'
+      ? '\n| `npm run db:generate` | Generate ORM client/migrations |\n| `npm run db:push` | Push schema to the database |\n| `npm run db:migrate` | Run migrations |\n| `npm run db:studio` | Open database studio |'
+      : '';
 
   const content = `# ${options.projectName}
 
@@ -45,7 +55,7 @@ A [Next.js 15](https://nextjs.org/) project bootstrapped with [react-creator-cmd
 - **${e2eTest}** — E2E testing
 - **${linter}** — Code quality
 - **Zod** — Schema validation
-- **Conventional Commits** — Commit convention (commitlint + husky)${dockerLine}${storybookLine}${authLine}
+- **Conventional Commits** — Commit convention (commitlint + husky)${dockerLine}${storybookLine}${authLine}${ormLine}
 
 ## Getting Started
 
@@ -71,7 +81,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser.
 | \`npm start\` | Start production server |
 | \`npm run lint\` | Run linter |
 | \`npm run test:unit\` | Run unit tests |
-| \`npm run test:e2e\` | Run E2E tests |${storybookScript}
+| \`npm run test:e2e\` | Run E2E tests |${storybookScript}${ormScript}
 
 ## Project Structure
 

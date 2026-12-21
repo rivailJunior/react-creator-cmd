@@ -9,6 +9,7 @@ export interface CliFlags {
   docker?: string;
   storybook?: string;
   auth?: string;
+  orm?: string;
 }
 
 const VALID_UNITS = ['vitest', 'jest'] as const;
@@ -18,6 +19,7 @@ const VALID_UI = ['shadcn', 'none'] as const;
 const VALID_DOCKER = ['docker', 'none'] as const;
 const VALID_STORYBOOK = ['storybook', 'none'] as const;
 const VALID_AUTH = ['nextauth', 'none'] as const;
+const VALID_ORM = ['prisma', 'drizzle', 'none'] as const;
 
 const validateOption = <T extends string>(
   value: string | undefined,
@@ -43,6 +45,7 @@ export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
       docker: { type: 'string' },
       storybook: { type: 'string' },
       auth: { type: 'string' },
+      orm: { type: 'string' },
     },
     strict: false,
   });
@@ -68,6 +71,7 @@ export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
       'storybook',
     ),
     auth: validateOption(values.auth as string | undefined, VALID_AUTH, 'auth'),
+    orm: validateOption(values.orm as string | undefined, VALID_ORM, 'orm'),
   };
 };
 
@@ -80,5 +84,6 @@ export const hasAllFlags = (flags: CliFlags): boolean =>
     flags.ui &&
     flags.docker &&
     flags.storybook &&
-    flags.auth,
+    flags.auth &&
+    flags.orm,
   );

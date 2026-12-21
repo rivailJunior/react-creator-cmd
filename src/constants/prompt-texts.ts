@@ -112,6 +112,23 @@ export const PromptTexts = {
       },
     ],
   },
+  orm: {
+    name: '🗄️ Would you like to include an ORM?',
+    options: [
+      {
+        value: 'prisma',
+        label: '💎 Prisma (type-safe, schema-first)',
+      },
+      {
+        value: 'drizzle',
+        label: '🌧️ Drizzle (lightweight, SQL-like)',
+      },
+      {
+        value: 'none',
+        label: '🚫 No',
+      },
+    ],
+  },
   folder: {
     name: '📍📝 What is your route name?',
     placeholder: 'my-coolest-route',

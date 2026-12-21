@@ -30,6 +30,7 @@ export default class CLI implements ICommandLine {
         docker: data.docker,
         storybook: data.storybook,
         auth: data.auth,
+        orm: data.orm,
       });
       return "Project created";
     } catch (err) {

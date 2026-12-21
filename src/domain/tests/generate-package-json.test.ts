@@ -13,6 +13,7 @@ const BASE_OPTIONS: ProjectOptions = {
   docker: 'none',
   storybook: 'none',
   auth: 'none',
+  orm: 'none',
 };
 
 describe("generatePackageJson", () => {
@@ -110,6 +111,40 @@ describe("generatePackageJson", () => {
   test('should NOT include next-auth dep when auth=none', () => {
     const pkg = JSON.parse(generatePackageJson(BASE_OPTIONS));
     expect(pkg.dependencies['next-auth']).toBeUndefined();
+  });
+
+  test('should include prisma deps and db scripts when orm=prisma', () => {
+    const pkg = JSON.parse(
+      generatePackageJson({ ...BASE_OPTIONS, orm: 'prisma' }),
+    );
+    expect(pkg.dependencies['@prisma/client']).toBeDefined();
+    expect(pkg.devDependencies.prisma).toBeDefined();
+    expect(pkg.scripts['db:generate']).toBe('prisma generate');
+    expect(pkg.scripts['db:push']).toBe('prisma db push');
+    expect(pkg.scripts['db:migrate']).toBe('prisma migrate dev');
+    expect(pkg.scripts['db:studio']).toBe('prisma studio');
+  });
+
+  test('should include drizzle deps and db scripts when orm=drizzle', () => {
+    const pkg = JSON.parse(
+      generatePackageJson({ ...BASE_OPTIONS, orm: 'drizzle' }),
+    );
+    expect(pkg.dependencies['drizzle-orm']).toBeDefined();
+    expect(pkg.dependencies.postgres).toBeDefined();
+    expect(pkg.devDependencies['drizzle-kit']).toBeDefined();
+    expect(pkg.scripts['db:generate']).toBe('drizzle-kit generate');
+    expect(pkg.scripts['db:push']).toBe('drizzle-kit push');
+    expect(pkg.scripts['db:migrate']).toBe('drizzle-kit migrate');
+    expect(pkg.scripts['db:studio']).toBe('drizzle-kit studio');
+  });
+
+  test('should NOT include orm deps when orm=none', () => {
+    const pkg = JSON.parse(generatePackageJson(BASE_OPTIONS));
+    expect(pkg.dependencies['@prisma/client']).toBeUndefined();
+    expect(pkg.dependencies['drizzle-orm']).toBeUndefined();
+    expect(pkg.devDependencies.prisma).toBeUndefined();
+    expect(pkg.devDependencies['drizzle-kit']).toBeUndefined();
+    expect(pkg.scripts['db:generate']).toBeUndefined();
   });
 
   test('should include tailwindcss and postcss plugin in base devDependencies', () => {

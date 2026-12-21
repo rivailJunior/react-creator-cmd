@@ -1,10 +1,14 @@
 [![ISC License](https://img.shields.io/badge/License-ISC-green.svg)](https://choosealicense.com/licenses/isc/)
 
-## React Creator CMD v2.3.0
+## React Creator CMD v2.4.0
 
 A CLI tool to bootstrap **production-ready Next.js 15** projects with modern tooling, testing, and **AI assistant configurations** — all pre-configured and ready to go.
 
-### What's New in v2.3.0
+### What's New in v2.4.0
+
+- **ORM overlay** — optional [Prisma](https://www.prisma.io/) (`prisma/schema.prisma` + `src/lib/prisma.ts` client singleton) or [Drizzle](https://orm.drizzle.team/) (`drizzle.config.ts` + `src/db/` schema & client); both add `db:generate`/`db:push`/`db:migrate`/`db:studio` scripts and a `DATABASE_URL` env var
+
+### v2.3.0
 
 - **Tailwind build fix** — `tailwindcss`/`@tailwindcss/postcss` pinned to `~4.2.x`; Tailwind 4.3+ pulls ESM-only `magic-string@1.x` which breaks `next build` on Node <22.12 (and all Node 20)
 - **Template snapshot tests** — every valid stack combination (32 combos) snapshots the generated file tree, `package.json`, and file contents, catching template/overlay regressions before publish
@@ -45,6 +49,7 @@ A CLI tool to bootstrap **production-ready Next.js 15** projects with modern too
 | **Containerization** | [Docker](https://www.docker.com/) (`Dockerfile`, `docker-compose.yml`, `.dockerignore`) or none   |
 | **Component Docs**   | [Storybook](https://storybook.js.org/) (`.storybook/` config + example story) or none             |
 | **Authentication**   | [Auth.js](https://authjs.dev/) / NextAuth v5 (GitHub provider, middleware, sign-in page) or none  |
+| **ORM**              | [Prisma](https://www.prisma.io/) or [Drizzle](https://orm.drizzle.team/) (PostgreSQL) or none    |
 
 **Always included:** [Zod](https://zod.dev/), [Conventional Commits](https://www.conventionalcommits.org/), [GitHub Actions CI/CD](https://docs.github.com/en/actions), [Husky](https://typicode.github.io/husky/)
 
@@ -76,6 +81,7 @@ npx react-creator-cmd
 # cd <your-project>
 # cp .env.example .env
 # (auth overlay: fill AUTH_SECRET + AUTH_GITHUB_ID/AUTH_GITHUB_SECRET — run `npx auth secret`)
+# (orm overlay: set DATABASE_URL, then `npm run db:push` to create your tables)
 # npm run dev
 ```
 
@@ -92,7 +98,8 @@ npx react-creator-cmd \
   --ui shadcn \          # shadcn | none
   --docker docker \      # docker | none
   --storybook storybook \ # storybook | none
-  --auth nextauth         # nextauth | none
+  --auth nextauth        # nextauth | none
+  --orm prisma           # prisma | drizzle | none
 ```
 
 ### Features

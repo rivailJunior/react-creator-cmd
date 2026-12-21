@@ -7,6 +7,7 @@ export type ProjectOptions = {
   docker: string;
   storybook: string;
   auth: string;
+  orm: string;
 };
 
 type PackageJson = {
@@ -146,6 +147,37 @@ const NEXTAUTH_DEPENDENCIES: Record<string, string> = {
   'next-auth': '^5.0.0-beta.25',
 };
 
+const PRISMA_SCRIPTS: Record<string, string> = {
+  'db:generate': 'prisma generate',
+  'db:push': 'prisma db push',
+  'db:migrate': 'prisma migrate dev',
+  'db:studio': 'prisma studio',
+};
+
+const PRISMA_DEPENDENCIES: Record<string, string> = {
+  '@prisma/client': '^6.0.0',
+};
+
+const PRISMA_DEV_DEPENDENCIES: Record<string, string> = {
+  prisma: '^6.0.0',
+};
+
+const DRIZZLE_SCRIPTS: Record<string, string> = {
+  'db:generate': 'drizzle-kit generate',
+  'db:push': 'drizzle-kit push',
+  'db:migrate': 'drizzle-kit migrate',
+  'db:studio': 'drizzle-kit studio',
+};
+
+const DRIZZLE_DEPENDENCIES: Record<string, string> = {
+  'drizzle-orm': '^0.39.0',
+  postgres: '^3.4.0',
+};
+
+const DRIZZLE_DEV_DEPENDENCIES: Record<string, string> = {
+  'drizzle-kit': '^0.30.0',
+};
+
 export const generatePackageJson = (options: ProjectOptions): string => {
   const pkg: PackageJson = {
     name: options.projectName,
@@ -197,6 +229,17 @@ export const generatePackageJson = (options: ProjectOptions): string => {
   // Auth overlay
   if (options.auth === 'nextauth') {
     Object.assign(pkg.dependencies, NEXTAUTH_DEPENDENCIES);
+  }
+
+  // ORM overlay
+  if (options.orm === 'prisma') {
+    Object.assign(pkg.scripts, PRISMA_SCRIPTS);
+    Object.assign(pkg.dependencies, PRISMA_DEPENDENCIES);
+    Object.assign(pkg.devDependencies, PRISMA_DEV_DEPENDENCIES);
+  } else if (options.orm === 'drizzle') {
+    Object.assign(pkg.scripts, DRIZZLE_SCRIPTS);
+    Object.assign(pkg.dependencies, DRIZZLE_DEPENDENCIES);
+    Object.assign(pkg.devDependencies, DRIZZLE_DEV_DEPENDENCIES);
   }
 
   return JSON.stringify(pkg, null, 2) + '\n';

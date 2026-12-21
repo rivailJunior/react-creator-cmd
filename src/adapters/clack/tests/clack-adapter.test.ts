@@ -34,6 +34,7 @@ describe("clack-adapter", () => {
       'docker',
       'none',
       'none',
+      'none',
       {
         operation: 'create-project',
         projectName: 'my-first-react-project',
@@ -45,6 +46,7 @@ describe("clack-adapter", () => {
         docker: 'docker',
         storybook: 'none',
         auth: 'none',
+        orm: 'none',
       },
     ],
     [
@@ -55,6 +57,7 @@ describe("clack-adapter", () => {
       'none',
       'storybook',
       'nextauth',
+      'drizzle',
       {
         operation: 'create-project',
         projectName: 'my-first-react-project',
@@ -66,6 +69,7 @@ describe("clack-adapter", () => {
         docker: 'none',
         storybook: 'storybook',
         auth: 'nextauth',
+        orm: 'drizzle',
       },
     ],
     [
@@ -76,6 +80,7 @@ describe("clack-adapter", () => {
       'docker',
       'storybook',
       'nextauth',
+      'prisma',
       {
         operation: 'create-project',
         projectName: 'my-first-react-project',
@@ -87,10 +92,11 @@ describe("clack-adapter", () => {
         docker: 'docker',
         storybook: 'storybook',
         auth: 'nextauth',
+        orm: 'prisma',
       },
     ],
   ])(
-    'should call create project with unit=%s e2e=%s linting=%s ui=%s docker=%s storybook=%s auth=%s',
+    'should call create project with unit=%s e2e=%s linting=%s ui=%s docker=%s storybook=%s auth=%s orm=%s',
     async (
       testMethod,
       endToEndTestMethod,
@@ -99,6 +105,7 @@ describe("clack-adapter", () => {
       dockerMethod,
       storybookMethod,
       authMethod,
+      ormMethod,
       expectedObject,
     ) => {
       const selectMock = vi
@@ -121,13 +128,14 @@ describe("clack-adapter", () => {
         .mockResolvedValueOnce(uiLibraryMethod)
         .mockResolvedValueOnce(dockerMethod)
         .mockResolvedValueOnce(storybookMethod)
-        .mockResolvedValueOnce(authMethod);
+        .mockResolvedValueOnce(authMethod)
+        .mockResolvedValueOnce(ormMethod);
 
       const clackAdapter = new ClackAdapter();
       const response = await clackAdapter.init();
 
       expect(clack.text).toHaveBeenCalled();
-      expect(clack.select).toHaveBeenCalledTimes(8);
+      expect(clack.select).toHaveBeenCalledTimes(9);
       expect(clack.isCancel).toHaveBeenCalled();
 
       expect(response).toStrictEqual(expectedObject);

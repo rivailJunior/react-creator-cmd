@@ -11,6 +11,7 @@ const BASE_OPTIONS: ProjectOptions = {
   docker: 'none',
   storybook: 'none',
   auth: 'none',
+  orm: 'none',
 };
 
 describe("generateCiWorkflow", () => {

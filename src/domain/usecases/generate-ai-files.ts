@@ -19,6 +19,12 @@ const getStackDescription = (options: ProjectOptions): string => {
     options.auth === 'nextauth'
       ? '\n- **Auth**: Auth.js (NextAuth v5) — session helpers in `src/auth.ts`, edge config in `src/auth.config.ts`'
       : '';
+  const ormLine =
+    options.orm === 'prisma'
+      ? '\n- **ORM**: Prisma — schema in `prisma/schema.prisma`, client singleton in `src/lib/prisma.ts`'
+      : options.orm === 'drizzle'
+        ? '\n- **ORM**: Drizzle — schema in `src/db/schema.ts`, client in `src/db/index.ts`, config in `drizzle.config.ts`'
+        : '';
 
   return `- **Framework**: Next.js 15 (App Router, Server Components, Turbopack)
 - **Language**: TypeScript 5.7+
@@ -27,7 +33,7 @@ const getStackDescription = (options: ProjectOptions): string => {
 - **E2E Testing**: ${e2eTest}
 - **Linting/Formatting**: ${linter}
 - **Validation**: Zod
-- **Commits**: Conventional Commits (commitlint + husky)${dockerLine}${storybookLine}${authLine}`;
+- **Commits**: Conventional Commits (commitlint + husky)${dockerLine}${storybookLine}${authLine}${ormLine}`;
 };
 
 const getRulesContent = (options: ProjectOptions): string => {

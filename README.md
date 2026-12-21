@@ -1,95 +1,89 @@
-[![ISC License](https://img.shields.io/badge/License-ISC-green.svg)](https://choosealicense.com/licenses/isc/)
+<div align="center">
 
-## React Creator CMD v2.4.0
+# ⚛️ React Creator CMD
 
-A CLI tool to bootstrap **production-ready Next.js 15** projects with modern tooling, testing, and **AI assistant configurations** — all pre-configured and ready to go.
+**CLI to bootstrap production-ready Next.js 15 projects — React 19, Tailwind v4, testing, Docker, Storybook, Auth, ORM, and AI assistant configs — in one command.**
 
-### What's New in v2.4.0
+[![Version](https://img.shields.io/badge/version-2.5.2-blue.svg)](CHANGELOG.md)
+[![npm](https://img.shields.io/badge/npm-react--creator--cmd-red.svg)](https://www.npmjs.com/package/react-creator-cmd)
+[![License](https://img.shields.io/badge/License-ISC-green.svg)](https://choosealicense.com/licenses/isc/)
+[![Next.js](https://img.shields.io/badge/Next.js-15-black.svg)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61dafb.svg)](https://react.dev/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/rivailJunior/react-creator-cmd/pulls)
 
-- **ORM overlay** — optional [Prisma](https://www.prisma.io/) (`prisma/schema.prisma` + `src/lib/prisma.ts` client singleton) or [Drizzle](https://orm.drizzle.team/) (`drizzle.config.ts` + `src/db/` schema & client); both add `db:generate`/`db:push`/`db:migrate`/`db:studio` scripts and a `DATABASE_URL` env var
-- **`.reactcreatorrc` team defaults** — a JSON config file (project-local or `~/.reactcreatorrc`) pre-selects stack choices so prompts are skipped; generated projects ship their own manifest file
-- **`upgrade` command** — `npx react-creator-cmd upgrade` refreshes template-managed files (CI, AI assistant configs, package.json deps/scripts) inside an existing generated project using its `.reactcreatorrc` manifest
+[Features](#-features) ·
+[Quick Start](#-quick-start) ·
+[Commands](#%EF%B8%8F-commands) ·
+[Stack Options](#-stack-options) ·
+[Feature Guides](#-feature-guides) ·
+[Config](#%EF%B8%8F-reactcreatorrc) ·
+[Development](#-development) ·
+[Changelog](CHANGELOG.md)
 
-### v2.3.0
+</div>
 
-- **Tailwind build fix** — `tailwindcss`/`@tailwindcss/postcss` pinned to `~4.2.x`; Tailwind 4.3+ pulls ESM-only `magic-string@1.x` which breaks `next build` on Node <22.12 (and all Node 20)
-- **Template snapshot tests** — every valid stack combination (32 combos) snapshots the generated file tree, `package.json`, and file contents, catching template/overlay regressions before publish
-- **Integration tests** — `npm run test:integration` generates a real project and runs `npm install` → `next build` → `vitest run` end-to-end
-- **CI pipeline** — modernized GitHub Actions: Node 20/22 matrix, typecheck, coverage reporting, build verification, and the integration test gating every release
-- **Auth overlay** — optional [Auth.js](https://authjs.dev/) (NextAuth v5) with GitHub provider: `src/auth.ts`, edge-safe `src/auth.config.ts`, `middleware.ts`, `/api/auth/[...nextauth]` route handler, `/signin` page, and a session-aware `UserMenu` component
+---
 
-### v2.2.0
+## ✨ Features
 
-- **CLI flags for non-interactive mode** — pass `--name`, `--unit`, `--e2e`, `--lint`, `--ui`, `--docker`, and `--storybook` to skip all prompts; ideal for CI and scripting
-- **Stack preview summary** — review your full stack selection and confirm before the project is generated
-- **Post-install auto-run** — automatically runs `npm install`, `git init`, and creates the first conventional commit with spinner feedback
-- **Docker overlay** — optional `Dockerfile` (multi-stage, Next.js standalone output), `docker-compose.yml`, and `.dockerignore`
-- **Storybook overlay** — optional `.storybook/` config (Next.js framework preset) and an example story for the generated `Heading` component
+<table>
+  <tr>
+    <td>🚀 <b>Next.js 15 + React 19</b><br/><sub>App Router, Server Components, Turbopack</sub></td>
+    <td>🎨 <b>Tailwind CSS v4</b><br/><sub>CSS-first config, optional shadcn/ui</sub></td>
+    <td>🤖 <b>AI Assistant Configs</b><br/><sub>Cursor, Windsurf, Copilot & Claude rules</sub></td>
+  </tr>
+  <tr>
+    <td>🧩 <b>Composable Overlays</b><br/><sub>Docker, Storybook, Auth.js, Prisma/Drizzle</sub></td>
+    <td>📦 <b>Post-install Automation</b><br/><sub>npm install + git init + first commit</sub></td>
+    <td>⬆️ <b>Upgrade Command</b><br/><sub>Refresh template-managed files in place</sub></td>
+  </tr>
+</table>
 
-### v2.1
+**Always included:** [Zod](https://zod.dev/) env validation · [Conventional Commits](https://www.conventionalcommits.org/) · [GitHub Actions](https://docs.github.com/en/actions) CI/CD · [Husky](https://typicode.github.io/husky/) git hooks
 
-- **Dotfile fix for npm publish** — template dotfiles (`.gitignore`, `.env.example`) are stored without the leading dot and renamed at generation time, preventing npm from stripping them during `npm publish`
-- **Tailwind CSS v4 PostCSS plugin** — `@tailwindcss/postcss` in base dev dependencies and a `postcss.config.mjs` in the base template for proper Tailwind v4 support
-- **Env schema default value** — `WELCOME_MESSAGE` has a default value so projects work out of the box without requiring a `.env` file
+---
 
-- **Next.js 15** with App Router, Server Components, and **Turbopack**
-- **React 19** — latest React with Server Components support
-- **Tailwind CSS v4** — new CSS-first configuration
-- **AI Assistant Support** — auto-generated rules for Cursor, Windsurf, GitHub Copilot, and Claude
-- **Biome** option — fast all-in-one linter/formatter alternative to ESLint
-- **shadcn/ui** option — pre-configured component library
-- **Composable templates** — mix and match your preferred tools
-
-### Stack Options
-
-| Category             | Options                                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------- |
-| **Unit Testing**     | [Vitest](https://vitest.dev/) or [Jest](https://jestjs.io/)                                       |
-| **E2E Testing**      | [Playwright](https://playwright.dev/) or [Cypress](https://www.cypress.io/)                       |
-| **Linting**          | [Biome](https://biomejs.dev/) or [ESLint](https://eslint.org/) + [Prettier](https://prettier.io/) |
-| **UI Library**       | [shadcn/ui](https://ui.shadcn.com/) or plain Tailwind CSS                                         |
-| **Containerization** | [Docker](https://www.docker.com/) (`Dockerfile`, `docker-compose.yml`, `.dockerignore`) or none   |
-| **Component Docs**   | [Storybook](https://storybook.js.org/) (`.storybook/` config + example story) or none             |
-| **Authentication**   | [Auth.js](https://authjs.dev/) / NextAuth v5 (GitHub provider, middleware, sign-in page) or none  |
-| **ORM**              | [Prisma](https://www.prisma.io/) or [Drizzle](https://orm.drizzle.team/) (PostgreSQL) or none    |
-
-**Always included:** [Zod](https://zod.dev/), [Conventional Commits](https://www.conventionalcommits.org/), [GitHub Actions CI/CD](https://docs.github.com/en/actions), [Husky](https://typicode.github.io/husky/)
-
-### AI Assistant Configs
-
-Every generated project includes configuration files for popular AI coding assistants:
-
-- `.cursor/rules/` — project-specific rules for Cursor IDE
-- `.windsurf/rules/` — project-specific rules for Windsurf IDE
-- `.github/copilot-instructions.md` — context for GitHub Copilot
-- `CLAUDE.md` — context for Claude Code
-
-These files are **dynamically generated** based on your chosen stack, so the AI assistants always know your project's conventions.
-
-### Installation
+## 🚀 Quick Start
 
 ```bash
 npx react-creator-cmd
 ```
 
-### Usage
+Then:
+
+```bash
+cd <your-project>
+cp .env.example .env
+npm run dev
+```
+
+<details>
+<summary>💡 Overlay-specific post-setup</summary>
+
+- **Auth (NextAuth):** fill `AUTH_SECRET` + `AUTH_GITHUB_ID` / `AUTH_GITHUB_SECRET` — run `npx auth secret` to generate one
+- **ORM (Prisma/Drizzle):** set `DATABASE_URL`, then `npm run db:push` to create your tables
+
+</details>
+
+---
+
+## 🛠️ Commands
+
+### 📁 `create-project`
+
+Scaffolds a complete Next.js project. Interactive prompts collect your stack, a **preview summary** asks for confirmation, then the CLI generates files, runs `npm install`, `git init`, and creates the first conventional commit.
 
 ```bash
 npx react-creator-cmd
-
-# Follow the interactive prompts to configure your project
-# Review the stack preview and confirm
-# Dependencies are installed and the first commit is created automatically
-# cd <your-project>
-# cp .env.example .env
-# (auth overlay: fill AUTH_SECRET + AUTH_GITHUB_ID/AUTH_GITHUB_SECRET — run `npx auth secret`)
-# (orm overlay: set DATABASE_URL, then `npm run db:push` to create your tables)
-# npm run dev
+# → select "Create Project"
+# → answer prompts: name → unit → e2e → lint → ui → docker → storybook → auth → orm
+# → review stack preview → confirm
 ```
 
-#### Non-interactive mode (CI / scripting)
+<details>
+<summary>🖥️ Non-interactive mode (CI / scripting)</summary>
 
-Provide all flags to skip the prompts entirely:
+Pass every flag to skip all prompts:
 
 ```bash
 npx react-creator-cmd \
@@ -104,20 +98,81 @@ npx react-creator-cmd \
   --orm prisma
 ```
 
-| Flag          | Values                        |
-| ------------- | ----------------------------- |
-| `--unit`      | `vitest` \| `jest`            |
-| `--e2e`       | `playwright` \| `cypress`     |
-| `--lint`      | `biome` \| `eslint`           |
-| `--ui`        | `shadcn` \| `none`            |
-| `--docker`    | `docker` \| `none`            |
-| `--storybook` | `storybook` \| `none`         |
-| `--auth`      | `nextauth` \| `none`          |
-| `--orm`       | `prisma` \| `drizzle` \| `none` |
+| Flag          | Values                            |
+| ------------- | --------------------------------- |
+| `--name`      | any project name                  |
+| `--unit`      | `vitest` \| `jest`                |
+| `--e2e`       | `playwright` \| `cypress`         |
+| `--lint`      | `biome` \| `eslint`               |
+| `--ui`        | `shadcn` \| `none`                |
+| `--docker`    | `docker` \| `none`                |
+| `--storybook` | `storybook` \| `none`             |
+| `--auth`      | `nextauth` \| `none`              |
+| `--orm`       | `prisma` \| `drizzle` \| `none`   |
 
-#### Team defaults — `.reactcreatorrc`
+Partial flags are allowed — you're only prompted for what's missing.
 
-Pre-select stack choices so your team shares the same defaults without repeating prompts. Create `.reactcreatorrc` in the working directory (or globally at `~/.reactcreatorrc`):
+</details>
+
+### 📍 `create-router`
+
+Generates a new App Router route folder with `components/`, `tests/`, and `page.tsx`. Must run inside a generated Next.js project; the folder is created relative to your current directory, so run it from `src/app` (or give a path).
+
+```bash
+cd my-app/src/app
+npx react-creator-cmd
+# → select "Create Router"
+# → enter route name: dashboard
+```
+
+```text
+src/app/dashboard/
+├── components/
+├── tests/
+└── page.tsx
+```
+
+### 📦 `create-http-module`
+
+Generates a ready-to-use HTTP module — fetch adapter, typed HTTP client, and tests. Must run from a generated project's root; creates `modules/http-module/`:
+
+```bash
+cd my-app
+npx react-creator-cmd
+# → select "Create Http Module"
+# → confirm
+```
+
+```text
+modules/http-module/
+├── fetch-adapter.ts
+├── http-client.ts
+└── tests/
+    └── fetch-adapter.test.ts
+```
+
+### ⬆️ `upgrade`
+
+Refreshes **template-managed files** in an existing generated project to the CLI's current template version. Run inside the project root:
+
+```bash
+cd my-app
+npx react-creator-cmd upgrade
+```
+
+| Action | Scope |
+| ------ | ----- |
+| ✅ Overwrites | `.github/workflows/`, AI configs (`.cursor/rules/`, `.windsurf/rules/`, `copilot-instructions.md`, `CLAUDE.md`), `.reactcreatorrc` |
+| 🔀 Merges | `package.json` — template deps/scripts updated, your additions preserved |
+| 🚫 Never touches | your source code (`src/`, `prisma/`, `drizzle.config.ts`, …) |
+
+Exits early if already up to date; errors if the project was generated by a newer CLI.
+
+---
+
+## ⚙️ `.reactcreatorrc`
+
+Share stack defaults with your team — prompts for configured keys are skipped. Create it in the working directory or globally at `~/.reactcreatorrc`:
 
 ```json
 {
@@ -132,71 +187,224 @@ Pre-select stack choices so your team shares the same defaults without repeating
 }
 ```
 
-- Keys match the CLI flag names (`unit`, `e2e`, `lint`, `ui`, `docker`, `storybook`, `auth`, `orm`; `name` is optional)
-- **Precedence:** explicit CLI flags > local `.reactcreatorrc` > `~/.reactcreatorrc` > interactive prompt
-- With every key set, the prompts are skipped entirely (same as passing all flags)
-- Generated projects include their own `.reactcreatorrc` manifest recording the chosen stack plus a `templateVersion` marker (used by the `upgrade` command)
+- Keys match the CLI flag names (`name` is optional)
+- **Precedence:** CLI flags > local `.reactcreatorrc` > `~/.reactcreatorrc` > interactive prompt
+- All keys set → zero prompts, same as passing every flag
+- Generated projects ship their own `.reactcreatorrc` manifest (chosen stack + `templateVersion`), which powers `upgrade`
 
-#### Upgrading a generated project
+---
 
-Run inside a generated project's root to refresh template-managed files to the CLI's template version:
+## 🧰 Stack Options
+
+| Category             | Options                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| **Unit Testing**     | [Vitest](https://vitest.dev/) · [Jest](https://jestjs.io/)                                        |
+| **E2E Testing**      | [Playwright](https://playwright.dev/) · [Cypress](https://www.cypress.io/)                        |
+| **Linting**          | [Biome](https://biomejs.dev/) · [ESLint](https://eslint.org/) + [Prettier](https://prettier.io/)  |
+| **UI Library**       | [shadcn/ui](https://ui.shadcn.com/) · plain Tailwind CSS                                          |
+| **Containerization** | [Docker](https://www.docker.com/) — `Dockerfile` + `docker-compose.yml` + `.dockerignore`         |
+| **Component Docs**   | [Storybook](https://storybook.js.org/) — `.storybook/` config + example story                     |
+| **Authentication**   | [Auth.js](https://authjs.dev/) / NextAuth v5 — GitHub provider, middleware, sign-in page          |
+| **ORM**              | [Prisma](https://www.prisma.io/) · [Drizzle](https://orm.drizzle.team/) (PostgreSQL)              |
+
+---
+
+## � Feature Guides
+
+Want just one feature? Pick it in the interactive prompt or pass its flag — the rest can stay `none`. Passing a flag only skips that prompt; combine with other flags or a `.reactcreatorrc` to go fully non-interactive.
+
+<details>
+<summary>🗄️ <b>ORM — Prisma</b></summary>
 
 ```bash
-cd my-app
-npx react-creator-cmd upgrade
+npx react-creator-cmd --orm prisma
+# or answer "Prisma" at the ORM prompt
 ```
 
-- Reads the stack + `templateVersion` from `.reactcreatorrc` and regenerates from the current template
-- Overwrites only template-managed files: `.github/workflows/main.yml`, AI assistant configs (`.cursor/rules/`, `.windsurf/rules/`, `.github/copilot-instructions.md`, `CLAUDE.md`), and the manifest itself
-- **Merges** `package.json` — template deps/scripts are updated, your additions are preserved
-- Never touches your source code (`src/`, `prisma/`, `drizzle.config.ts`, etc.)
-- Exits early if already up to date, or errors if the project needs a newer CLI
+**Generates:** `prisma/schema.prisma` · `src/lib/prisma.ts` (client singleton) · `DATABASE_URL` in `.env.example`
 
-### Features
-
-- **Create New Project** — Interactive CLI guides you through choosing your stack (unit tests, E2E tests, linter, UI library, Docker, Storybook), shows a stack preview for confirmation, then generates a fully configured project with dependencies installed and an initial commit.
-
-- **Generate Route** — Creates a new App Router route with `components/`, `tests/`, and `page.tsx`.
-
-- **Generate Http-Module** — Creates an HTTP module with fetch adapter, interface, and tests inside `modules/`.
-
-- **Upgrade Project** — `npx react-creator-cmd upgrade` refreshes template-managed files in an existing generated project.
-
-### Project Structure (Generated)
-
+```bash
+npm run db:generate   # generate Prisma client
+npm run db:push       # sync schema to database
+npm run db:migrate    # create/apply migrations
+npm run db:studio     # open Prisma Studio
 ```
+
+</details>
+
+<details>
+<summary>🌧️ <b>ORM — Drizzle</b></summary>
+
+```bash
+npx react-creator-cmd --orm drizzle
+# or answer "Drizzle" at the ORM prompt
+```
+
+**Generates:** `drizzle.config.ts` · `src/db/schema.ts` · `src/db/index.ts` (client) · `DATABASE_URL` in `.env.example`
+
+```bash
+npm run db:generate   # generate migrations from schema
+npm run db:push       # push schema to database
+npm run db:migrate    # apply migrations
+npm run db:studio     # open Drizzle Studio
+```
+
+</details>
+
+<details>
+<summary>🔐 <b>Auth — Auth.js / NextAuth v5</b></summary>
+
+```bash
+npx react-creator-cmd --auth nextauth
+# or answer "Yes" at the auth prompt
+```
+
+**Generates:** `src/auth.ts` · `src/auth.config.ts` (edge-safe) · `src/middleware.ts` · `src/app/api/auth/[...nextauth]/route.ts` · `src/app/signin/page.tsx` · `src/components/user-menu.tsx` (GitHub provider)
+
+```bash
+npx auth secret        # generates AUTH_SECRET
+# set AUTH_SECRET + AUTH_GITHUB_ID + AUTH_GITHUB_SECRET in .env
+```
+
+</details>
+
+<details>
+<summary>🐳 <b>Docker</b></summary>
+
+```bash
+npx react-creator-cmd --docker docker
+# or answer "Yes" at the Docker prompt
+```
+
+**Generates:** `Dockerfile` (multi-stage, standalone output) · `docker-compose.yml` · `.dockerignore` · standalone `next.config.ts`
+
+```bash
+docker compose up --build   # build and run the app
+```
+
+</details>
+
+<details>
+<summary>📚 <b>Storybook</b></summary>
+
+```bash
+npx react-creator-cmd --storybook storybook
+# or answer "Yes" at the Storybook prompt
+```
+
+**Generates:** `.storybook/main.ts` + `.storybook/preview.ts` (Next.js framework preset) · `src/components/heading.stories.tsx` (example)
+
+```bash
+npm run storybook          # dev server on :6006
+npm run build-storybook    # static build
+```
+
+</details>
+
+<details>
+<summary>✨ <b>UI — shadcn/ui</b></summary>
+
+```bash
+npx react-creator-cmd --ui shadcn
+# or answer "shadcn/ui" at the UI prompt
+```
+
+**Generates:** `components.json` · `src/lib/utils.ts` (`cn` helper) · deps: `clsx`, `tailwind-merge`, `lucide-react`, `class-variance-authority`
+
+```bash
+npx shadcn@latest add button   # add components as usual
+```
+
+</details>
+
+<details>
+<summary>🧪 <b>Testing — Vitest / Jest · Playwright / Cypress</b></summary>
+
+```bash
+npx react-creator-cmd --unit vitest --e2e playwright
+npx react-creator-cmd --unit jest --e2e cypress
+```
+
+| Choice | Generates | Scripts |
+| ------ | --------- | ------- |
+| `vitest` | `vitest.config.ts`, `src/tests/unit/` | `npm run test:unit` |
+| `jest` | `jest.config.ts`, `jest.setup.ts`, `src/tests/unit/` | `npm run test:unit`, `test:coverage` |
+| `playwright` | `playwright.config.ts`, `src/tests/e2e/` | `npm run test:e2e` |
+| `cypress` | `cypress.config.ts`, `cypress/` | `npm run test:e2e`, `cypress:open` |
+
+</details>
+
+<details>
+<summary>🧹 <b>Linting — Biome / ESLint + Prettier</b></summary>
+
+```bash
+npx react-creator-cmd --lint biome
+npx react-creator-cmd --lint eslint
+```
+
+| Choice | Generates | Scripts |
+| ------ | --------- | ------- |
+| `biome` | `biome.json` | `npm run lint`, `lint:fix`, `format` |
+| `eslint` | `eslint.config.mjs` | `npm run lint`, `format` |
+
+</details>
+
+---
+
+## �� AI Assistant Configs
+
+Every generated project includes stack-aware context for AI coding assistants:
+
+- `.cursor/rules/` — project-specific rules for Cursor
+- `.windsurf/rules/` — project-specific rules for Windsurf
+- `.github/copilot-instructions.md` — context for GitHub Copilot
+- `CLAUDE.md` — context for Claude Code
+
+Rules are **dynamically generated** from your chosen stack, so assistants always follow your project's conventions.
+
+---
+
+## 🌳 Generated Project Structure
+
+```text
 my-project/
-├── .cursor/rules/        # Cursor AI rules
-├── .windsurf/rules/      # Windsurf AI rules
+├── .cursor/rules/          # Cursor AI rules
+├── .windsurf/rules/        # Windsurf AI rules
 ├── .github/
-│   ├── workflows/        # CI/CD pipeline
+│   ├── workflows/          # CI/CD pipeline
 │   └── copilot-instructions.md
 ├── src/
-│   ├── app/              # Next.js App Router
-│   ├── components/       # Reusable components
-│   ├── config/           # Env validation (Zod)
-│   └── lib/              # Utilities
-├── CLAUDE.md             # Claude Code context
-├── next.config.ts        # Next.js 15 config
+│   ├── app/                # Next.js App Router
+│   ├── components/         # Reusable components
+│   ├── config/             # Env validation (Zod)
+│   └── lib/                # Utilities
+├── CLAUDE.md               # Claude Code context
+├── .reactcreatorrc         # stack manifest (used by `upgrade`)
+├── next.config.ts
 └── package.json
 ```
 
-### Development
+---
+
+## 🧑‍💻 Development
 
 ```bash
 npm install
-npm test                  # unit + snapshot tests (fast)
-npm run coverage          # tests with coverage report
-npm run test:integration  # E2E: generates a real project, installs, builds, and tests it (slow, needs network)
-npm run build             # compile CLI to dist/
+npm test                    # unit + snapshot tests (fast)
+npm run coverage            # tests with coverage report
+npm run test:integration    # E2E: generates a real project, installs, builds, tests it (slow, needs network)
+npm run build               # compile CLI to dist/
 ```
 
-Set `KEEP_INTEGRATION_OUTPUT=1` to keep the generated project for debugging after an integration run. Template snapshots update with `npx vitest run -u`.
+- Set `KEEP_INTEGRATION_OUTPUT=1` to keep the generated project after an integration run
+- Update template snapshots with `npx vitest run -u`
 
-### Author
+---
 
-[rivailpinto.com.br](https://rivailpinto.com.br)
+<div align="center">
 
-### Support
+**[📋 Changelog](CHANGELOG.md)** · **[rivailpinto.com.br](https://rivailpinto.com.br)** · **Support:** rivail.rj@gmail.com
 
-For support, email rivail.rj@gmail.com.
+Made with ❤️ by Rivail Pinto
+
+</div>

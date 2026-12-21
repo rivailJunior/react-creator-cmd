@@ -40414,7 +40414,7 @@ next-env.d.ts
 }
 ",
   ".reactcreatorrc": "{
-  "templateVersion": "2.4.0",
+  "templateVersion": "2.5.2",
   "unit": "jest",
   "e2e": "cypress",
   "lint": "eslint",
@@ -41478,7 +41478,7 @@ yarn-error.log*
 next-env.d.ts
 ",
   ".reactcreatorrc": "{
-  "templateVersion": "2.4.0",
+  "templateVersion": "2.5.2",
   "unit": "jest",
   "e2e": "playwright",
   "lint": "biome",
@@ -42431,7 +42431,7 @@ next-env.d.ts
 }
 ",
   ".reactcreatorrc": "{
-  "templateVersion": "2.4.0",
+  "templateVersion": "2.5.2",
   "unit": "vitest",
   "e2e": "cypress",
   "lint": "eslint",
@@ -43406,7 +43406,7 @@ yarn-error.log*
 next-env.d.ts
 ",
   ".reactcreatorrc": "{
-  "templateVersion": "2.4.0",
+  "templateVersion": "2.5.2",
   "unit": "vitest",
   "e2e": "playwright",
   "lint": "biome",

@@ -94,15 +94,26 @@ Provide all flags to skip the prompts entirely:
 ```bash
 npx react-creator-cmd \
   --name my-app \
-  --unit vitest \        # vitest | jest
-  --e2e playwright \     # playwright | cypress
-  --lint biome \         # biome | eslint
-  --ui shadcn \          # shadcn | none
-  --docker docker \      # docker | none
-  --storybook storybook \ # storybook | none
-  --auth nextauth        # nextauth | none
-  --orm prisma           # prisma | drizzle | none
+  --unit vitest \
+  --e2e playwright \
+  --lint biome \
+  --ui shadcn \
+  --docker docker \
+  --storybook storybook \
+  --auth nextauth \
+  --orm prisma
 ```
+
+| Flag          | Values                        |
+| ------------- | ----------------------------- |
+| `--unit`      | `vitest` \| `jest`            |
+| `--e2e`       | `playwright` \| `cypress`     |
+| `--lint`      | `biome` \| `eslint`           |
+| `--ui`        | `shadcn` \| `none`            |
+| `--docker`    | `docker` \| `none`            |
+| `--storybook` | `storybook` \| `none`         |
+| `--auth`      | `nextauth` \| `none`          |
+| `--orm`       | `prisma` \| `drizzle` \| `none` |
 
 #### Team defaults — `.reactcreatorrc`
 

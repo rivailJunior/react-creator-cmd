@@ -178,6 +178,27 @@ describe("clack-adapter", () => {
     });
   });
 
+  test('should cancel instead of creating the module when the confirm prompt is cancelled', async () => {
+    const exitSpy = vi
+      .spyOn(process, 'exit')
+      .mockImplementation(() => undefined as never);
+    vi.spyOn(clack, 'select').mockImplementation(() =>
+      Promise.resolve('create-http-module'),
+    );
+    vi.spyOn(clack, 'confirm').mockImplementation(() =>
+      Promise.resolve(Symbol('clack:cancel')),
+    );
+    vi.spyOn(clack, 'isCancel')
+      .mockImplementationOnce(() => false)
+      .mockImplementationOnce(() => true);
+    const clackAdapter = new ClackAdapter();
+    const response = await clackAdapter.init();
+    expect(response).toBeUndefined();
+    expect(clack.cancel).toHaveBeenCalled();
+    expect(exitSpy).toHaveBeenCalledWith(0);
+    exitSpy.mockRestore();
+  });
+
   // test("command line should be called", async () => {
   // const commandLine = new CommandLineMemory();
   // commandLine.createProjectFromTemplate = vi

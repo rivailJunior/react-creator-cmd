@@ -1,5 +1,6 @@
 import { confirm } from "@clack/prompts";
 import { ClackOperations, PromptTexts } from "../../../constants";
+import { checkCancelation } from './helpers';
 
 type moduleT = "http" | "log" | "event-tracker";
 
@@ -15,6 +16,7 @@ async function createModule(
     const wouldLikeToCreateHttpModule = await confirm({
       message: PromptTexts.module.name,
     });
+    checkCancelation(wouldLikeToCreateHttpModule);
     if (!wouldLikeToCreateHttpModule) throw ClackOperations.CANCEL_OPERATION;
     return {
       operation: "create-module",

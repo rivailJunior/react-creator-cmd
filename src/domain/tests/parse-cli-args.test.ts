@@ -95,6 +95,11 @@ describe('parseCliArgs', () => {
     expect(result.ui).toBeUndefined();
   });
 
+  it('should ignore --name when it is passed without a value', () => {
+    const result = parseCliArgs(buildArgv(['--name']));
+    expect(result.name).toBeUndefined();
+  });
+
   it('should throw on invalid --unit value', () => {
     expect(() =>
       parseCliArgs(buildArgv(['--unit', 'mocha'])),

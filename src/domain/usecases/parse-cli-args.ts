@@ -68,7 +68,7 @@ export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
   return {
     // `react-creator-cmd upgrade` or `--upgrade`
     upgrade: positionals[0] === 'upgrade' || values.upgrade === true,
-    name: values.name as string | undefined,
+    name: typeof values.name === 'string' ? values.name : undefined,
     unit: validateOption(
       values.unit as string | undefined,
       VALID_UNITS,

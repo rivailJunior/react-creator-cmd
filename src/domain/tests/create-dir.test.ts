@@ -207,6 +207,29 @@ describe('Create Folder From Template', () => {
     expect(envExample).toContain('DATABASE_URL');
   });
 
+  it('should write a .reactcreatorrc manifest with the chosen stack', () => {
+    copyProject(destinationPath, {
+      ...DEFAULT_OPTIONS,
+      orm: 'drizzle',
+      auth: 'nextauth',
+    });
+    const rcPath = path.join(destinationPath, '.reactcreatorrc');
+    expect(fs.existsSync(rcPath)).toBe(true);
+    const rc = JSON.parse(fs.readFileSync(rcPath, 'utf-8'));
+    expect(rc.templateVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    const { templateVersion, ...stack } = rc;
+    expect(stack).toEqual({
+      unit: 'vitest',
+      e2e: 'playwright',
+      lint: 'biome',
+      ui: 'none',
+      docker: 'none',
+      storybook: 'none',
+      auth: 'nextauth',
+      orm: 'drizzle',
+    });
+  });
+
   it('should NOT include orm overlay files when orm=none', () => {
     copyProject(destinationPath, DEFAULT_OPTIONS);
     expect(

@@ -7,6 +7,8 @@ A CLI tool to bootstrap **production-ready Next.js 15** projects with modern too
 ### What's New in v2.4.0
 
 - **ORM overlay** — optional [Prisma](https://www.prisma.io/) (`prisma/schema.prisma` + `src/lib/prisma.ts` client singleton) or [Drizzle](https://orm.drizzle.team/) (`drizzle.config.ts` + `src/db/` schema & client); both add `db:generate`/`db:push`/`db:migrate`/`db:studio` scripts and a `DATABASE_URL` env var
+- **`.reactcreatorrc` team defaults** — a JSON config file (project-local or `~/.reactcreatorrc`) pre-selects stack choices so prompts are skipped; generated projects ship their own manifest file
+- **`upgrade` command** — `npx react-creator-cmd upgrade` refreshes template-managed files (CI, AI assistant configs, package.json deps/scripts) inside an existing generated project using its `.reactcreatorrc` manifest
 
 ### v2.3.0
 
@@ -102,6 +104,43 @@ npx react-creator-cmd \
   --orm prisma           # prisma | drizzle | none
 ```
 
+#### Team defaults — `.reactcreatorrc`
+
+Pre-select stack choices so your team shares the same defaults without repeating prompts. Create `.reactcreatorrc` in the working directory (or globally at `~/.reactcreatorrc`):
+
+```json
+{
+  "unit": "vitest",
+  "e2e": "playwright",
+  "lint": "biome",
+  "ui": "shadcn",
+  "docker": "none",
+  "storybook": "none",
+  "auth": "none",
+  "orm": "drizzle"
+}
+```
+
+- Keys match the CLI flag names (`unit`, `e2e`, `lint`, `ui`, `docker`, `storybook`, `auth`, `orm`; `name` is optional)
+- **Precedence:** explicit CLI flags > local `.reactcreatorrc` > `~/.reactcreatorrc` > interactive prompt
+- With every key set, the prompts are skipped entirely (same as passing all flags)
+- Generated projects include their own `.reactcreatorrc` manifest recording the chosen stack plus a `templateVersion` marker (used by the `upgrade` command)
+
+#### Upgrading a generated project
+
+Run inside a generated project's root to refresh template-managed files to the CLI's template version:
+
+```bash
+cd my-app
+npx react-creator-cmd upgrade
+```
+
+- Reads the stack + `templateVersion` from `.reactcreatorrc` and regenerates from the current template
+- Overwrites only template-managed files: `.github/workflows/main.yml`, AI assistant configs (`.cursor/rules/`, `.windsurf/rules/`, `.github/copilot-instructions.md`, `CLAUDE.md`), and the manifest itself
+- **Merges** `package.json` — template deps/scripts are updated, your additions are preserved
+- Never touches your source code (`src/`, `prisma/`, `drizzle.config.ts`, etc.)
+- Exits early if already up to date, or errors if the project needs a newer CLI
+
 ### Features
 
 - **Create New Project** — Interactive CLI guides you through choosing your stack (unit tests, E2E tests, linter, UI library, Docker, Storybook), shows a stack preview for confirmation, then generates a fully configured project with dependencies installed and an initial commit.
@@ -109,6 +148,8 @@ npx react-creator-cmd \
 - **Generate Route** — Creates a new App Router route with `components/`, `tests/`, and `page.tsx`.
 
 - **Generate Http-Module** — Creates an HTTP module with fetch adapter, interface, and tests inside `modules/`.
+
+- **Upgrade Project** — `npx react-creator-cmd upgrade` refreshes template-managed files in an existing generated project.
 
 ### Project Structure (Generated)
 

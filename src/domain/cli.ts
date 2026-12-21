@@ -1,12 +1,13 @@
 import ILogger from "../interfaces/logger";
 import { ICommandLine, TCreateProjectData } from "../interfaces/command-line";
+import { upgradeProject } from './usecases/upgrade-project';
 
 export default class CLI implements ICommandLine {
   constructor(
     readonly logger: ILogger,
     readonly copyHttpModule: any,
     readonly copyProject: any,
-    readonly copyRouter: any
+    readonly copyRouter: any,
   ) {}
 
   private REQUIRED_ERROR = (param: string) => `${param} is required`;
@@ -16,11 +17,11 @@ export default class CLI implements ICommandLine {
 
   async createProjectFromTemplate(
     folderName: string,
-    data: Omit<TCreateProjectData, "operation">
+    data: Omit<TCreateProjectData, 'operation'>,
   ) {
     try {
-      if (!folderName) throw new Error(this.REQUIRED_ERROR("FOLDERNAME"));
-      if (!data) throw new Error(this.REQUIRED_ERROR("DATA"));
+      if (!folderName) throw new Error(this.REQUIRED_ERROR('FOLDERNAME'));
+      if (!data) throw new Error(this.REQUIRED_ERROR('DATA'));
       this.copyProject(folderName, {
         projectName: folderName,
         unit: data.unit,
@@ -32,20 +33,20 @@ export default class CLI implements ICommandLine {
         auth: data.auth,
         orm: data.orm,
       });
-      return "Project created";
+      return 'Project created';
     } catch (err) {
-      this.FEEDBACK_MESSAGE_ERROR("TEMPLATE PROJECT", err);
+      this.FEEDBACK_MESSAGE_ERROR('TEMPLATE PROJECT', err);
       throw err;
     }
   }
 
   async createRouteFromTemplate(routeName: string) {
     try {
-      if (!routeName) throw new Error(this.REQUIRED_ERROR("ROUTENAME"));
+      if (!routeName) throw new Error(this.REQUIRED_ERROR('ROUTENAME'));
       await this.copyRouter(routeName);
-      return "Route created";
+      return 'Route created';
     } catch (err) {
-      this.FEEDBACK_MESSAGE_ERROR("ROUTE", err);
+      this.FEEDBACK_MESSAGE_ERROR('ROUTE', err);
       throw err;
     }
   }
@@ -53,9 +54,20 @@ export default class CLI implements ICommandLine {
   async createModuleFromTemplate() {
     try {
       await this.copyHttpModule();
-      return "Module created";
+      return 'Module created';
     } catch (err) {
-      this.FEEDBACK_MESSAGE_ERROR("MODULE", err);
+      this.FEEDBACK_MESSAGE_ERROR('MODULE', err);
+      throw err;
+    }
+  }
+
+  async upgradeProjectFromTemplate() {
+    try {
+      const result = upgradeProject();
+      this.logger.success(result);
+      return result;
+    } catch (err) {
+      this.FEEDBACK_MESSAGE_ERROR('UPGRADE', err);
       throw err;
     }
   }
@@ -68,4 +80,5 @@ export class CommandLineMemory implements ICommandLine {
   createProjectFromTemplate: (folderName: string, data: any) => Promise<any>;
   createRouteFromTemplate: (routeName: string) => Promise<any>;
   createModuleFromTemplate: () => Promise<any>;
+  upgradeProjectFromTemplate: () => Promise<any>;
 }

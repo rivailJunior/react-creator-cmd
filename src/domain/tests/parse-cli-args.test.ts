@@ -1,12 +1,37 @@
 import { describe, it, expect } from 'vitest';
 import { parseCliArgs, hasAllFlags, CliFlags } from '../usecases/parse-cli-args';
 
+describe('parseCliArgs — upgrade detection', () => {
+  it('should detect the upgrade positional', () => {
+    const flags = parseCliArgs(['node', 'cli', 'upgrade']);
+    expect(flags.upgrade).toBe(true);
+  });
+
+  it('should detect the --upgrade flag', () => {
+    const flags = parseCliArgs(['node', 'cli', '--upgrade']);
+    expect(flags.upgrade).toBe(true);
+  });
+
+  it('should be false for normal project args', () => {
+    const flags = parseCliArgs([
+      'node',
+      'cli',
+      '--name',
+      'app',
+      '--unit',
+      'vitest',
+    ]);
+    expect(flags.upgrade).toBe(false);
+  });
+});
+
 describe('parseCliArgs', () => {
   const buildArgv = (flags: string[]) => ['node', 'react-creator', ...flags];
 
   it('should return empty flags when no arguments are passed', () => {
     const result = parseCliArgs(buildArgv([]));
     expect(result).toEqual({
+      upgrade: false,
       name: undefined,
       unit: undefined,
       e2e: undefined,
@@ -39,6 +64,7 @@ describe('parseCliArgs', () => {
       ]),
     );
     expect(result).toEqual({
+      upgrade: false,
       name: 'my-app',
       unit: 'vitest',
       e2e: 'playwright',

@@ -10,6 +10,7 @@ export interface CliFlags {
   storybook?: string;
   auth?: string;
   orm?: string;
+  upgrade?: boolean;
 }
 
 const VALID_UNITS = ['vitest', 'jest'] as const;
@@ -21,7 +22,19 @@ const VALID_STORYBOOK = ['storybook', 'none'] as const;
 const VALID_AUTH = ['nextauth', 'none'] as const;
 const VALID_ORM = ['prisma', 'drizzle', 'none'] as const;
 
-const validateOption = <T extends string>(
+/** Flag key -> allowed values. Shared by CLI parsing and .reactcreatorrc loading. */
+export const VALID_FLAG_VALUES = {
+  unit: VALID_UNITS,
+  e2e: VALID_E2E,
+  lint: VALID_LINT,
+  ui: VALID_UI,
+  docker: VALID_DOCKER,
+  storybook: VALID_STORYBOOK,
+  auth: VALID_AUTH,
+  orm: VALID_ORM,
+} as const;
+
+export const validateOption = <T extends string>(
   value: string | undefined,
   validValues: readonly T[],
   flagName: string,
@@ -34,7 +47,7 @@ const validateOption = <T extends string>(
 };
 
 export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
-  const { values } = parseArgs({
+  const { values, positionals } = parseArgs({
     args: argv.slice(2),
     options: {
       name: { type: 'string' },
@@ -46,11 +59,15 @@ export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
       storybook: { type: 'string' },
       auth: { type: 'string' },
       orm: { type: 'string' },
+      upgrade: { type: 'boolean' },
     },
+    allowPositionals: true,
     strict: false,
   });
 
   return {
+    // `react-creator-cmd upgrade` or `--upgrade`
+    upgrade: positionals[0] === 'upgrade' || values.upgrade === true,
     name: values.name as string | undefined,
     unit: validateOption(
       values.unit as string | undefined,

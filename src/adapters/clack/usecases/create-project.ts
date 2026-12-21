@@ -106,6 +106,18 @@ async function createProject(
     authChoice = response as string;
   }
 
+  let ormChoice: string;
+  if (flags.orm) {
+    ormChoice = flags.orm;
+  } else {
+    const response = await select({
+      message: PromptTexts.orm.name,
+      options: PromptTexts.orm.options,
+    });
+    checkCancelation(response);
+    ormChoice = response as string;
+  }
+
   const choices = {
     unit: unitChoice,
     endToEnd: e2eChoice,
@@ -114,6 +126,7 @@ async function createProject(
     docker: dockerChoice,
     storybook: storybookChoice,
     auth: authChoice,
+    orm: ormChoice,
   };
 
   const summary = [
@@ -125,6 +138,7 @@ async function createProject(
     `  ${color.bold('Docker')}:    ${color.cyan(choices.docker)}`,
     `  ${color.bold('Storybook')}: ${color.cyan(choices.storybook)}`,
     `  ${color.bold('Auth')}:      ${color.cyan(choices.auth)}`,
+    `  ${color.bold('ORM')}:       ${color.cyan(choices.orm)}`,
   ].join('\n');
 
   log.info(`${PromptTexts.stackPreview.message}\n${summary}`);

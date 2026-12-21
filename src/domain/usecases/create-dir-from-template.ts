@@ -86,7 +86,24 @@ export function copyProject(folderPath: string, options: ProjectOptions) {
     }
   }
 
-  // 9. Rename dotfiles that npm strips during publish.
+  // 9. Copy ORM overlay
+  if (options.orm === 'prisma') {
+    const prismaOverlay = path.resolve(
+      ROOT_DIR_LOCATION + TEMPLATE_OVERLAYS + '/prisma',
+    );
+    if (fs.existsSync(prismaOverlay)) {
+      fs.cpSync(prismaOverlay, folderPath, { recursive: true });
+    }
+  } else if (options.orm === 'drizzle') {
+    const drizzleOverlay = path.resolve(
+      ROOT_DIR_LOCATION + TEMPLATE_OVERLAYS + '/drizzle',
+    );
+    if (fs.existsSync(drizzleOverlay)) {
+      fs.cpSync(drizzleOverlay, folderPath, { recursive: true });
+    }
+  }
+
+  // 10. Rename dotfiles that npm strips during publish.
   //    Runs after all overlays so overlay-provided dotfiles
   //    (e.g. auth's env.example) are renamed too.
   const dotfileRenames: [string, string][] = [
@@ -101,7 +118,21 @@ export function copyProject(folderPath: string, options: ProjectOptions) {
     }
   }
 
-  // 10. Generate dynamic files
+  // 11. Append ORM env vars to .env.example. Done in code (rather than
+  //     shipping env.example in the overlay) so it composes with env
+  //     files from other overlays like nextauth instead of overwriting.
+  if (options.orm !== 'none') {
+    const envExamplePath = path.join(folderPath, '.env.example');
+    const ormLabel = options.orm === 'prisma' ? 'Prisma' : 'Drizzle';
+    const ormEnvBlock =
+      `\n# Database — ${ormLabel}\n` +
+      `DATABASE_URL="postgresql://postgres:postgres@localhost:5432/${options.projectName}"\n`;
+    if (fs.existsSync(envExamplePath)) {
+      fs.appendFileSync(envExamplePath, ormEnvBlock);
+    }
+  }
+
+  // 12. Generate dynamic files
   const packageJsonContent = generatePackageJson(options);
   fs.writeFileSync(path.join(folderPath, 'package.json'), packageJsonContent);
 

@@ -24,6 +24,7 @@ const DEFAULT_OPTIONS: ProjectOptions = {
   docker: 'none',
   storybook: 'none',
   auth: 'none',
+  orm: 'none',
 };
 
 const removeDir = (dirPath: string) => {
@@ -160,6 +161,64 @@ describe('Create Folder From Template', () => {
         path.join(destinationPath, 'src', 'app', 'signin', 'page.tsx'),
       ),
     ).toBe(false);
+  });
+
+  it('should include prisma overlay files when orm=prisma', () => {
+    copyProject(destinationPath, { ...DEFAULT_OPTIONS, orm: 'prisma' });
+    expect(
+      fs.existsSync(path.join(destinationPath, 'prisma', 'schema.prisma')),
+    ).toBe(true);
+    expect(
+      fs.existsSync(path.join(destinationPath, 'src', 'lib', 'prisma.ts')),
+    ).toBe(true);
+    // DATABASE_URL is appended to .env.example
+    expect(
+      fs.readFileSync(path.join(destinationPath, '.env.example'), 'utf-8'),
+    ).toContain('DATABASE_URL');
+  });
+
+  it('should include drizzle overlay files when orm=drizzle', () => {
+    copyProject(destinationPath, { ...DEFAULT_OPTIONS, orm: 'drizzle' });
+    expect(fs.existsSync(path.join(destinationPath, 'drizzle.config.ts'))).toBe(
+      true,
+    );
+    expect(
+      fs.existsSync(path.join(destinationPath, 'src', 'db', 'schema.ts')),
+    ).toBe(true);
+    expect(
+      fs.existsSync(path.join(destinationPath, 'src', 'db', 'index.ts')),
+    ).toBe(true);
+    expect(
+      fs.readFileSync(path.join(destinationPath, '.env.example'), 'utf-8'),
+    ).toContain('DATABASE_URL');
+  });
+
+  it('should preserve auth env vars when orm and nextauth are combined', () => {
+    copyProject(destinationPath, {
+      ...DEFAULT_OPTIONS,
+      auth: 'nextauth',
+      orm: 'prisma',
+    });
+    const envExample = fs.readFileSync(
+      path.join(destinationPath, '.env.example'),
+      'utf-8',
+    );
+    expect(envExample).toContain('AUTH_SECRET');
+    expect(envExample).toContain('DATABASE_URL');
+  });
+
+  it('should NOT include orm overlay files when orm=none', () => {
+    copyProject(destinationPath, DEFAULT_OPTIONS);
+    expect(
+      fs.existsSync(path.join(destinationPath, 'prisma', 'schema.prisma')),
+    ).toBe(false);
+    expect(fs.existsSync(path.join(destinationPath, 'drizzle.config.ts'))).toBe(
+      false,
+    );
+    expect(fs.existsSync(path.join(destinationPath, 'src', 'db'))).toBe(false);
+    expect(
+      fs.readFileSync(path.join(destinationPath, '.env.example'), 'utf-8'),
+    ).not.toContain('DATABASE_URL');
   });
 });
 

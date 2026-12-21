@@ -32,6 +32,7 @@ const OPTIONS: ProjectOptions = {
   docker: 'none',
   storybook: 'none',
   auth: 'nextauth',
+  orm: 'drizzle',
 };
 
 let tmpRoot: string;

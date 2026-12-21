@@ -9,6 +9,7 @@ export type TCreateProjectData = {
   docker: string;
   storybook: string;
   auth: string;
+  orm: string;
 };
 export interface ICommandLine {
   createProjectFromTemplate: (

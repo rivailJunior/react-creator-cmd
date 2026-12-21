@@ -39,6 +39,7 @@ describe("CLI", () => {
         docker: 'none',
         storybook: 'none',
         auth: 'none',
+        orm: 'none',
       },
       {
         projectName: 'projectWithVitest',
@@ -49,6 +50,7 @@ describe("CLI", () => {
         docker: 'none',
         storybook: 'none',
         auth: 'none',
+        orm: 'none',
       },
     ],
     [
@@ -64,6 +66,7 @@ describe("CLI", () => {
         docker: 'docker',
         storybook: 'storybook',
         auth: 'nextauth',
+        orm: 'drizzle',
       },
       {
         projectName: 'projectWithJest',
@@ -74,6 +77,7 @@ describe("CLI", () => {
         docker: 'docker',
         storybook: 'storybook',
         auth: 'nextauth',
+        orm: 'drizzle',
       },
     ],
   ])(
@@ -101,6 +105,7 @@ describe("CLI", () => {
         docker: 'none',
         storybook: 'none',
         auth: 'none',
+        orm: 'none',
       }),
     ).rejects.toThrow('FOLDERNAME is required');
     expect(copyProject).not.toBeCalled();
@@ -118,6 +123,7 @@ describe("CLI", () => {
         docker: 'none',
         storybook: 'none',
         auth: 'none',
+        orm: 'none',
       }),
     ).rejects.toThrow('FOLDERNAME is required');
     expect(copyProject).not.toBeCalled();

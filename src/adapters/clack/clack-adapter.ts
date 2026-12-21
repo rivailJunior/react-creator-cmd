@@ -10,12 +10,17 @@ import {
   parseCliArgs,
   hasAllFlags,
 } from '../../domain/usecases/parse-cli-args';
+import {
+  loadReactcreatorrc,
+  mergeWithDefaults,
+} from '../../domain/usecases/load-reactcreatorrc';
 
 export default class ClackAdapter implements IAdapterExecutor {
   private flags: CliFlags;
 
   constructor() {
-    this.flags = parseCliArgs();
+    // .reactcreatorrc provides team defaults; explicit CLI flags win.
+    this.flags = mergeWithDefaults(parseCliArgs(), loadReactcreatorrc());
     introduction();
   }
 

@@ -93,6 +93,8 @@ src/
 └── lib/            # Utility functions
 \`\`\`
 
+\`.reactcreatorrc\` at the project root records the stack above — it serves as defaults when re-running react-creator-cmd inside this project.
+
 ## AI Assistant Support
 
 This project includes configuration files for AI coding assistants:

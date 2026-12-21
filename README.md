@@ -7,6 +7,7 @@ A CLI tool to bootstrap **production-ready Next.js 15** projects with modern too
 ### What's New in v2.4.0
 
 - **ORM overlay** — optional [Prisma](https://www.prisma.io/) (`prisma/schema.prisma` + `src/lib/prisma.ts` client singleton) or [Drizzle](https://orm.drizzle.team/) (`drizzle.config.ts` + `src/db/` schema & client); both add `db:generate`/`db:push`/`db:migrate`/`db:studio` scripts and a `DATABASE_URL` env var
+- **`.reactcreatorrc` team defaults** — a JSON config file (project-local or `~/.reactcreatorrc`) pre-selects stack choices so prompts are skipped; generated projects ship their own manifest file
 
 ### v2.3.0
 
@@ -101,6 +102,28 @@ npx react-creator-cmd \
   --auth nextauth        # nextauth | none
   --orm prisma           # prisma | drizzle | none
 ```
+
+#### Team defaults — `.reactcreatorrc`
+
+Pre-select stack choices so your team shares the same defaults without repeating prompts. Create `.reactcreatorrc` in the working directory (or globally at `~/.reactcreatorrc`):
+
+```json
+{
+  "unit": "vitest",
+  "e2e": "playwright",
+  "lint": "biome",
+  "ui": "shadcn",
+  "docker": "none",
+  "storybook": "none",
+  "auth": "none",
+  "orm": "drizzle"
+}
+```
+
+- Keys match the CLI flag names (`unit`, `e2e`, `lint`, `ui`, `docker`, `storybook`, `auth`, `orm`; `name` is optional)
+- **Precedence:** explicit CLI flags > local `.reactcreatorrc` > `~/.reactcreatorrc` > interactive prompt
+- With every key set, the prompts are skipped entirely (same as passing all flags)
+- Generated projects include their own `.reactcreatorrc` manifest recording the chosen stack
 
 ### Features
 

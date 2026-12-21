@@ -6,6 +6,7 @@ import { generatePackageJson, ProjectOptions } from './generate-package-json';
 import { generateCiWorkflow } from './generate-ci-workflow';
 import { generateAiFiles } from './generate-ai-files';
 import { generateReadme } from './generate-readme';
+import { generateReactcreatorrc } from './generate-reactcreatorrc';
 
 const TEMPLATE_BASE = '/src/template/base';
 const TEMPLATE_OVERLAYS = '/src/template/overlays';
@@ -145,6 +146,12 @@ export function copyProject(folderPath: string, options: ProjectOptions) {
 
   generateAiFiles(folderPath, options);
   generateReadme(folderPath, options);
+
+  // Stack manifest: team defaults for future runs + upgrade metadata.
+  fs.writeFileSync(
+    path.join(folderPath, '.reactcreatorrc'),
+    generateReactcreatorrc(options),
+  );
 
   return 'Project created';
 }

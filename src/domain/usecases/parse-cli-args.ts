@@ -21,7 +21,19 @@ const VALID_STORYBOOK = ['storybook', 'none'] as const;
 const VALID_AUTH = ['nextauth', 'none'] as const;
 const VALID_ORM = ['prisma', 'drizzle', 'none'] as const;
 
-const validateOption = <T extends string>(
+/** Flag key -> allowed values. Shared by CLI parsing and .reactcreatorrc loading. */
+export const VALID_FLAG_VALUES = {
+  unit: VALID_UNITS,
+  e2e: VALID_E2E,
+  lint: VALID_LINT,
+  ui: VALID_UI,
+  docker: VALID_DOCKER,
+  storybook: VALID_STORYBOOK,
+  auth: VALID_AUTH,
+  orm: VALID_ORM,
+} as const;
+
+export const validateOption = <T extends string>(
   value: string | undefined,
   validValues: readonly T[],
   flagName: string,

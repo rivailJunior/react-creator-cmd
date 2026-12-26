@@ -1,6 +1,6 @@
 {
   "name": "react-creator-cmd",
-  "version": "2.5.2",
+  "version": "2.5.3",
   "description": "CLI to bootstrap Next.js 15 projects with React 19, Tailwind v4, testing, AI assistant configs, and modern tooling",
   "main": "dist/index.js",
   "scripts": {
@@ -23,7 +23,7 @@
   "author": "Rivail Pinto",
   "license": "ISC",
   "dependencies": {
-    "@clack/prompts": "^0.8.0",
+    "@clack/prompts": "^0.11.0",
     "figlet": "^1.7.0",
     "log-beautify": "^1.2.0",
     "picocolors": "^1.1.0"

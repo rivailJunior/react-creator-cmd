@@ -1,4 +1,4 @@
-import { signIn } from '@/auth';
+import { signIn } from "@/auth";
 
 export default function SignInPage() {
   return (
@@ -7,8 +7,8 @@ export default function SignInPage() {
         <h1 className="text-2xl font-bold">Sign in</h1>
         <form
           action={async () => {
-            'use server';
-            await signIn('github', { redirectTo: '/' });
+            "use server";
+            await signIn("github", { redirectTo: "/" });
           }}
         >
           <button

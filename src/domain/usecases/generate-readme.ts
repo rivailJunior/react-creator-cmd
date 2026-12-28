@@ -26,9 +26,13 @@ export const generateReadme = (
     options.storybook === 'storybook'
       ? '\n| `npm run storybook` | Start Storybook on :6006 |'
       : '';
+  const storybookNodeNote =
+    options.storybook === 'storybook'
+      ? ' (Storybook needs 20.19+ or 22.12+)'
+      : '';
   const authLine =
     options.auth === 'nextauth'
-      ? '\n- **Auth.js (NextAuth v5)** — GitHub OAuth, middleware session handling, `/signin` page'
+      ? '\n- **Auth.js (NextAuth v5)** — GitHub OAuth, session handling in `src/proxy.ts`, `/signin` page'
       : '';
   const ormLine =
     options.orm === 'prisma'
@@ -43,11 +47,11 @@ export const generateReadme = (
 
   const content = `# ${options.projectName}
 
-A [Next.js 15](https://nextjs.org/) project bootstrapped with [react-creator-cmd](https://github.com/rivailJunior/react-creator-cmd).
+A [Next.js 16](https://nextjs.org/) project bootstrapped with [react-creator-cmd](https://github.com/rivailJunior/react-creator-cmd).
 
 ## Tech Stack
 
-- **Next.js 15** — App Router, Server Components, Turbopack
+- **Next.js 16** — App Router, Server Components, Turbopack
 - **React 19** — Latest React with Server Components
 - **TypeScript 5.7+** — Strict type checking
 - **${ui}** — Styling
@@ -58,6 +62,8 @@ A [Next.js 15](https://nextjs.org/) project bootstrapped with [react-creator-cmd
 - **Conventional Commits** — Commit convention (commitlint + husky)${dockerLine}${storybookLine}${authLine}${ormLine}
 
 ## Getting Started
+
+Requires Node.js 20.9 or newer${storybookNodeNote}.
 
 \`\`\`bash
 # Install dependencies
@@ -102,6 +108,7 @@ This project includes configuration files for AI coding assistants:
 - \`.cursor/rules/\` — Cursor IDE rules
 - \`.windsurf/rules/\` — Windsurf IDE rules
 - \`.github/copilot-instructions.md\` — GitHub Copilot context
+- \`AGENTS.md\` — Shared rules for coding agents
 - \`CLAUDE.md\` — Claude Code context
 
 ## Learn More

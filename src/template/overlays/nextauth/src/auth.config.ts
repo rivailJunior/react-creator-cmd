@@ -1,20 +1,20 @@
-import type { NextAuthConfig } from 'next-auth';
+import type { NextAuthConfig } from "next-auth";
 
 /**
- * Edge-safe auth config shared between middleware (src/middleware.ts)
+ * Auth config shared between the proxy (src/proxy.ts)
  * and the main NextAuth instance (src/auth.ts).
  *
- * Keep this free of Node-only providers and adapters so it can run
- * on the Edge runtime inside middleware.
+ * The proxy runs on every matched request, so keep this lightweight:
+ * providers and database adapters belong in src/auth.ts.
  */
 export const authConfig = {
   pages: {
-    signIn: '/signin',
+    signIn: "/signin",
   },
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
-      const isProtectedRoute = nextUrl.pathname.startsWith('/protected');
+      const isProtectedRoute = nextUrl.pathname.startsWith("/protected");
       if (isProtectedRoute && !isLoggedIn) {
         // Redirect unauthenticated users to the sign-in page
         return false;
@@ -22,6 +22,6 @@ export const authConfig = {
       return true;
     },
   },
-  // Providers are added in src/auth.ts — they run in the Node runtime
+  // Providers are added in src/auth.ts
   providers: [],
 } satisfies NextAuthConfig;

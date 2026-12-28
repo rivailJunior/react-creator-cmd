@@ -1,6 +1,6 @@
-import NextAuth from 'next-auth';
-import GitHub from 'next-auth/providers/github';
-import { authConfig } from '@/auth.config';
+import { authConfig } from "@/auth.config";
+import NextAuth from "next-auth";
+import GitHub from "next-auth/providers/github";
 
 /**
  * Auth.js (NextAuth v5) instance.

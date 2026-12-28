@@ -113,6 +113,14 @@ const listFiles = (dir: string): string[] => {
 
 const BINARY_EXTENSIONS = new Set(['.ico', '.png', '.jpg', '.jpeg', '.webp']);
 
+// The CLI version is stamped into the manifest; without masking it every
+// release bump would fail the snapshots.
+const maskTemplateVersion = (content: string): string =>
+  content.replace(
+    /"templateVersion": "[^"]+"/,
+    '"templateVersion": "<<version>>"',
+  );
+
 /**
  * Map of relative file path -> content for every generated file.
  * Binary assets are recorded by byte length instead of raw bytes.
@@ -123,6 +131,8 @@ const fileContents = (dir: string): Record<string, string> => {
     const full = path.join(dir, relative);
     if (BINARY_EXTENSIONS.has(path.extname(relative))) {
       contents[relative] = `<<binary ${fs.statSync(full).size} bytes>>`;
+    } else if (relative === '.reactcreatorrc') {
+      contents[relative] = maskTemplateVersion(fs.readFileSync(full, 'utf-8'));
     } else {
       contents[relative] = fs.readFileSync(full, 'utf-8');
     }

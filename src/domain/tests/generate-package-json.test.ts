@@ -27,7 +27,7 @@ describe("generatePackageJson", () => {
 
   test("should include base dependencies", () => {
     const pkg = JSON.parse(generatePackageJson(BASE_OPTIONS));
-    expect(pkg.dependencies.next).toBeDefined();
+    expect(pkg.dependencies.next).toMatch(/^\^16\./);
     expect(pkg.dependencies.react).toBeDefined();
     expect(pkg.dependencies["react-dom"]).toBeDefined();
     expect(pkg.dependencies.zod).toBeDefined();
@@ -69,7 +69,10 @@ describe("generatePackageJson", () => {
     const pkg = JSON.parse(generatePackageJson({ ...BASE_OPTIONS, linting: "eslint" }));
     expect(pkg.devDependencies.eslint).toBeDefined();
     expect(pkg.devDependencies.prettier).toBeDefined();
-    expect(pkg.scripts.lint).toBe("next lint");
+    expect(pkg.scripts.lint).toBe("eslint .");
+    expect(pkg.devDependencies["eslint-config-next"]).toMatch(/^\^16\./);
+    expect(pkg.devDependencies.eslint).toMatch(/^\^9\./);
+    expect(pkg.devDependencies["@eslint/eslintrc"]).toBeUndefined();
   });
 
   test("should include shadcn deps when uiLibrary=shadcn", () => {
@@ -90,7 +93,13 @@ describe("generatePackageJson", () => {
       generatePackageJson({ ...BASE_OPTIONS, storybook: 'storybook' }),
     );
     expect(pkg.devDependencies.storybook).toBeDefined();
-    expect(pkg.devDependencies['@storybook/nextjs']).toBeDefined();
+    expect(pkg.devDependencies.storybook).toMatch(/^\^10\./);
+    expect(pkg.devDependencies['@storybook/nextjs']).toMatch(/^\^10\./);
+    expect(pkg.devDependencies['@storybook/addon-essentials']).toBeUndefined();
+    expect(
+      pkg.devDependencies['@storybook/addon-interactions'],
+    ).toBeUndefined();
+    expect(pkg.devDependencies['@storybook/test']).toBeUndefined();
     expect(pkg.scripts.storybook).toContain('storybook dev');
     expect(pkg.scripts['build-storybook']).toBe('storybook build');
   });
@@ -105,7 +114,7 @@ describe("generatePackageJson", () => {
     const pkg = JSON.parse(
       generatePackageJson({ ...BASE_OPTIONS, auth: 'nextauth' }),
     );
-    expect(pkg.dependencies['next-auth']).toBeDefined();
+    expect(pkg.dependencies['next-auth']).toBe('^5.0.0-beta.32');
   });
 
   test('should NOT include next-auth dep when auth=none', () => {
@@ -153,8 +162,8 @@ describe("generatePackageJson", () => {
     expect(pkg.devDependencies['@tailwindcss/postcss']).toBeDefined();
   });
 
-  test("should include turbopack in dev script", () => {
+  test("should rely on the default bundler in the dev script", () => {
     const pkg = JSON.parse(generatePackageJson(BASE_OPTIONS));
-    expect(pkg.scripts.dev).toContain("--turbopack");
+    expect(pkg.scripts.dev).toBe("next dev");
   });
 });

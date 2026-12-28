@@ -8,7 +8,11 @@ export type ProjectOptions = {
   storybook: string;
   auth: string;
   orm: string;
+  /** Next.js major described in generated docs. Defaults to the template's. */
+  nextMajor?: number;
 };
+
+export const TEMPLATE_NEXT_MAJOR = 16;
 
 type PackageJson = {
   name: string;
@@ -20,7 +24,7 @@ type PackageJson = {
 };
 
 const BASE_DEPENDENCIES: Record<string, string> = {
-  next: "^15.1.0",
+  next: "^16.5.0",
   react: "^19.0.0",
   "react-dom": "^19.0.0",
   zod: "^3.24.0",
@@ -41,7 +45,7 @@ const BASE_DEV_DEPENDENCIES: Record<string, string> = {
 };
 
 const BASE_SCRIPTS: Record<string, string> = {
-  dev: "next dev --turbopack",
+  dev: "next dev",
   build: "next build",
   start: "next start",
   prepare: "husky",
@@ -84,7 +88,7 @@ const PLAYWRIGHT_SCRIPTS: Record<string, string> = {
 };
 
 const PLAYWRIGHT_DEV_DEPENDENCIES: Record<string, string> = {
-  "@playwright/test": "^1.50.0",
+  "@playwright/test": "^1.51.1",
 };
 
 const CYPRESS_SCRIPTS: Record<string, string> = {
@@ -99,14 +103,13 @@ const CYPRESS_DEV_DEPENDENCIES: Record<string, string> = {
 };
 
 const ESLINT_SCRIPTS: Record<string, string> = {
-  lint: "next lint",
+  lint: "eslint .",
   format: "prettier --write .",
 };
 
 const ESLINT_DEV_DEPENDENCIES: Record<string, string> = {
   eslint: "^9.17.0",
-  "eslint-config-next": "^15.1.0",
-  "@eslint/eslintrc": "^3.2.0",
+  "eslint-config-next": "^16.5.0",
   prettier: "^3.4.0",
   "eslint-config-prettier": "^9.1.0",
 };
@@ -134,17 +137,13 @@ const STORYBOOK_SCRIPTS: Record<string, string> = {
 };
 
 const STORYBOOK_DEV_DEPENDENCIES: Record<string, string> = {
-  storybook: '^8.5.0',
-  '@storybook/addon-essentials': '^8.5.0',
-  '@storybook/addon-interactions': '^8.5.0',
-  '@storybook/nextjs': '^8.5.0',
-  '@storybook/react': '^8.5.0',
-  '@storybook/test': '^8.5.0',
+  storybook: '^10.6.0',
+  '@storybook/nextjs': '^10.6.0',
 };
 
 const NEXTAUTH_DEPENDENCIES: Record<string, string> = {
   // Auth.js v5 for Next.js — @see https://authjs.dev
-  'next-auth': '^5.0.0-beta.25',
+  'next-auth': '^5.0.0-beta.32',
 };
 
 const PRISMA_SCRIPTS: Record<string, string> = {

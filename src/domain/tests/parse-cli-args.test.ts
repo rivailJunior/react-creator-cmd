@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { parseCliArgs, hasAllFlags, CliFlags } from '../usecases/parse-cli-args';
+import {
+  parseCliArgs,
+  hasAllFlags,
+  getMissingFlags,
+  withDefaultChoices,
+  CliFlags,
+} from '../usecases/parse-cli-args';
 
 describe('parseCliArgs — upgrade detection', () => {
   it('should detect the upgrade positional', () => {
@@ -146,6 +152,65 @@ describe('parseCliArgs', () => {
     expect(() => parseCliArgs(buildArgv(['--orm', 'typeorm']))).toThrow(
       'Invalid --orm value "typeorm". Valid options: prisma, drizzle, none',
     );
+  });
+});
+
+describe('parseCliArgs — agent-friendly flags', () => {
+  const parse = (...args: string[]) =>
+    parseCliArgs(['node', 'react-creator', ...args]);
+
+  it.each([
+    ['--yes', 'yes'],
+    ['-y', 'yes'],
+    ['--help', 'help'],
+    ['-h', 'help'],
+    ['--version', 'version'],
+    ['-v', 'version'],
+  ] as const)('should parse %s', (arg, key) => {
+    expect(parse(arg)[key]).toBe(true);
+  });
+
+  it('should reject unknown flags', () => {
+    expect(() => parse('--framework', 'next')).toThrow(
+      'Unknown flag "--framework"',
+    );
+  });
+
+  it('should reject unexpected positional arguments', () => {
+    expect(() => parse('my-app')).toThrow('Unexpected argument "my-app"');
+  });
+
+  it('should not consume the next flag as the project name', () => {
+    expect(() => parse('--name', '--yes')).toThrow('--name needs a value');
+  });
+
+  it('should only accept --next16 together with upgrade', () => {
+    expect(parse('upgrade', '--next16').next16).toBe(true);
+    expect(() => parse('--next16')).toThrow('--next16 only works with upgrade');
+  });
+});
+
+describe('getMissingFlags', () => {
+  it('should list the flags that still need a value', () => {
+    expect(getMissingFlags({ name: 'a', unit: 'jest', e2e: 'cypress' })).toEqual(
+      ['lint', 'ui', 'docker', 'storybook', 'auth', 'orm'],
+    );
+  });
+});
+
+describe('withDefaultChoices', () => {
+  it('should fill the gaps without overriding explicit choices', () => {
+    expect(withDefaultChoices({ name: 'a', lint: 'eslint' })).toEqual({
+      name: 'a',
+      unit: 'vitest',
+      e2e: 'playwright',
+      lint: 'eslint',
+      ui: 'shadcn',
+      docker: 'none',
+      storybook: 'none',
+      auth: 'none',
+      orm: 'none',
+    });
   });
 });
 

@@ -19,9 +19,99 @@ vi.mock("@clack/prompts", () => {
   };
 });
 
+const originalArgv = process.argv;
+const originalIsTTY = process.stdin.isTTY;
+
+const ALL_FLAGS = [
+  '--name=my-app',
+  '--unit=jest',
+  '--e2e=cypress',
+  '--lint=eslint',
+  '--ui=none',
+  '--docker=none',
+  '--storybook=none',
+  '--auth=none',
+  '--orm=none',
+];
+
+const setArgs = (args: string[]) => {
+  process.argv = ['node', 'react-creator', ...args];
+};
+
+beforeEach(() => {
+  setArgs([]);
+  process.stdin.isTTY = true;
+});
+
 afterEach(() => {
   vi.clearAllMocks();
   vi.resetAllMocks();
+  process.argv = originalArgv;
+  process.stdin.isTTY = originalIsTTY;
+});
+
+const expectNoPrompts = () => {
+  expect(clack.select).not.toHaveBeenCalled();
+  expect(clack.text).not.toHaveBeenCalled();
+  expect(clack.confirm).not.toHaveBeenCalled();
+};
+
+describe('clack-adapter — non-interactive', () => {
+  test('should not prompt when every choice is supplied', async () => {
+    process.stdin.isTTY = false;
+    setArgs(ALL_FLAGS);
+    const response = await new ClackAdapter().init();
+    expectNoPrompts();
+    expect(response).toMatchObject({
+      operation: 'create-project',
+      projectName: 'my-app',
+      unit: 'jest',
+      endToEnd: 'cypress',
+      linting: 'eslint',
+    });
+  });
+
+  test('should fill missing choices when --yes is passed', async () => {
+    process.stdin.isTTY = false;
+    setArgs(['--yes', '--orm', 'prisma']);
+    const response = await new ClackAdapter().init();
+    expectNoPrompts();
+    expect(response).toStrictEqual({
+      operation: 'create-project',
+      projectName: 'my-coolest-react-app',
+      typescript: true,
+      unit: 'vitest',
+      endToEnd: 'playwright',
+      linting: 'biome',
+      uiLibrary: 'shadcn',
+      docker: 'none',
+      storybook: 'none',
+      auth: 'none',
+      orm: 'prisma',
+    });
+  });
+
+  test('should reject with the missing flags when there is no TTY', async () => {
+    process.stdin.isTTY = false;
+    setArgs(['--name', 'my-app', '--unit', 'vitest']);
+    await expect(new ClackAdapter().init()).rejects.toThrow(
+      /Missing: --e2e, --lint, --ui, --docker, --storybook, --auth, --orm/,
+    );
+    expectNoPrompts();
+  });
+
+  test('should pass --next16 through to the upgrade operation', async () => {
+    process.stdin.isTTY = false;
+    setArgs(['upgrade', '--next16']);
+    const response = await new ClackAdapter().init();
+    expect(response).toEqual({ operation: 'upgrade', next16: true });
+  });
+
+  test('should propagate unexpected errors instead of reporting a cancellation', async () => {
+    vi.spyOn(clack, 'select').mockRejectedValue(new Error('boom'));
+    await expect(new ClackAdapter().init()).rejects.toThrow('boom');
+    expect(clack.cancel).not.toHaveBeenCalled();
+  });
 });
 
 describe("clack-adapter", () => {

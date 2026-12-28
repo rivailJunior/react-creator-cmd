@@ -1,13 +1,14 @@
 import { text, select, confirm, log } from '@clack/prompts';
 import color from 'picocolors';
-import { PromptTexts } from '../../../constants';
+import { ClackOperations, PromptTexts } from '../../../constants';
 import { checkCancelation } from './helpers';
 import { TCreateProjectData } from '../../../interfaces/command-line';
-import { CliFlags } from '../../../domain/usecases/parse-cli-args';
+import { CliFlags, hasAllFlags } from '../../../domain/usecases/parse-cli-args';
 
 async function createProject(
   flags: CliFlags = {},
 ): Promise<TCreateProjectData> {
+  const isNonInteractive = hasAllFlags(flags);
   let projectNameValue: string;
 
   if (flags.name) {
@@ -143,13 +144,15 @@ async function createProject(
 
   log.info(`${PromptTexts.stackPreview.message}\n${summary}`);
 
-  const shouldProceed = await confirm({
-    message: PromptTexts.stackPreview.confirm,
-  });
-  checkCancelation(shouldProceed);
+  if (!isNonInteractive) {
+    const shouldProceed = await confirm({
+      message: PromptTexts.stackPreview.confirm,
+    });
+    checkCancelation(shouldProceed);
 
-  if (!shouldProceed) {
-    throw 'cancel-operation';
+    if (!shouldProceed) {
+      throw ClackOperations.CANCEL_OPERATION;
+    }
   }
 
   return {

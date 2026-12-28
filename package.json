@@ -6,6 +6,7 @@
     "react",
     "nextjs",
     "cli",
+    "scaffold",
     "scaffolding",
     "boilerplate",
     "starter",
@@ -13,7 +14,13 @@
     "create-next-app",
     "tailwindcss",
     "typescript",
-    "project-generator"
+    "project-generator",
+    "agents-md",
+    "cursor-rules",
+    "claude-code",
+    "shadcn",
+    "prisma",
+    "drizzle"
   ],
   "homepage": "https://github.com/rivailJunior/react-creator-cmd#readme",
   "bugs": "https://github.com/rivailJunior/react-creator-cmd/issues",

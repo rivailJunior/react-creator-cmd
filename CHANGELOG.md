@@ -7,6 +7,7 @@ All notable changes to `react-creator-cmd` are documented here. This project adh
 ### Added
 
 - **npm metadata** — `keywords`, `homepage`, `bugs`, and `engines` (Node.js 20.9+) fields so the package is discoverable and correctly indexed on npm
+- **Agent skill** — `skills/create-nextjs-app/SKILL.md` teaches coding agents how to map requests to CLI flags and when (not) to use the tool
 
 ### Changed
 

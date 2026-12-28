@@ -1,7 +1,29 @@
 {
   "name": "react-creator-cmd",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "CLI to bootstrap Next.js 16 projects with React 19, Tailwind v4, testing, AI assistant configs, and modern tooling",
+  "keywords": [
+    "react",
+    "nextjs",
+    "cli",
+    "scaffolding",
+    "boilerplate",
+    "starter",
+    "template",
+    "create-next-app",
+    "tailwindcss",
+    "typescript",
+    "project-generator"
+  ],
+  "homepage": "https://github.com/rivailJunior/react-creator-cmd#readme",
+  "bugs": "https://github.com/rivailJunior/react-creator-cmd/issues",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "files": [
+    "dist",
+    "src/template"
+  ],
   "main": "dist/index.js",
   "scripts": {
     "dev": "npx tsc && node ./dist/index.js",

@@ -2,7 +2,7 @@
 
 All notable changes to `react-creator-cmd` are documented here. This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 
-## [Unreleased]
+## [3.0.0]
 
 ### Added
 

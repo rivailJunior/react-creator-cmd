@@ -1,8 +1,18 @@
 import fs from "fs";
 import path from "path";
-import { ProjectOptions } from "./generate-package-json";
+import { ProjectOptions, TEMPLATE_NEXT_MAJOR } from "./generate-package-json";
+
+export const AGENTS_FILE = 'AGENTS.md';
+export const AGENTS_START_MARKER = '<!-- BEGIN:react-creator-cmd -->';
+export const AGENTS_END_MARKER = '<!-- END:react-creator-cmd -->';
+
+const getNextMajor = (options: ProjectOptions): number =>
+  options.nextMajor ?? TEMPLATE_NEXT_MAJOR;
 
 const getStackDescription = (options: ProjectOptions): string => {
+  const nextMajor = getNextMajor(options);
+  const authRequestFile =
+    nextMajor >= 16 ? 'src/proxy.ts' : 'src/middleware.ts';
   const linter =
     options.linting === "biome" ? "Biome" : "ESLint v9 (flat config) + Prettier";
   const unitTest = options.unit === "vitest" ? "Vitest" : "Jest";
@@ -17,7 +27,7 @@ const getStackDescription = (options: ProjectOptions): string => {
     options.storybook === 'storybook' ? '\n- **Docs**: Storybook' : '';
   const authLine =
     options.auth === 'nextauth'
-      ? '\n- **Auth**: Auth.js (NextAuth v5) — session helpers in `src/auth.ts`, edge config in `src/auth.config.ts`'
+      ? `\n- **Auth**: Auth.js (NextAuth v5) — session helpers in \`src/auth.ts\`, shared config in \`src/auth.config.ts\`, request handling in \`${authRequestFile}\``
       : '';
   const ormLine =
     options.orm === 'prisma'
@@ -26,7 +36,7 @@ const getStackDescription = (options: ProjectOptions): string => {
         ? '\n- **ORM**: Drizzle — schema in `src/db/schema.ts`, client in `src/db/index.ts`, config in `drizzle.config.ts`'
         : '';
 
-  return `- **Framework**: Next.js 15 (App Router, Server Components, Turbopack)
+  return `- **Framework**: Next.js ${nextMajor} (App Router, Server Components, Turbopack)
 - **Language**: TypeScript 5.7+
 - **UI/Styling**: ${ui}
 - **Unit Testing**: ${unitTest} + Testing Library
@@ -82,6 +92,31 @@ ${stack}
 - Keep commits small and focused.
 `;
 };
+
+const getNextDocsNote = (options: ProjectOptions): string =>
+  getNextMajor(options) >= 16
+    ? `
+## Next.js Docs
+
+Next.js ${getNextMajor(options)} differs from earlier versions. Check the docs bundled in \`node_modules/next/dist/docs/\` before using an API you are unsure about.
+`
+    : '';
+
+/**
+ * Wrapped in markers so `upgrade` can refresh this block while keeping
+ * user content and the block `next dev` maintains in the same file.
+ */
+const getAgentsContent = (options: ProjectOptions): string =>
+  `${AGENTS_START_MARKER}
+${getRulesContent(options)}${getNextDocsNote(options)}
+## Verify Changes
+
+- \`npm run lint\`
+- \`npx tsc --noEmit\`
+- \`npm run test:unit\`
+- \`npm run build\`
+${AGENTS_END_MARKER}
+`;
 
 const getCursorRulesContent = (options: ProjectOptions): string => {
   return `---
@@ -163,6 +198,8 @@ export const generateAiFiles = (
     path.join(githubDir, "copilot-instructions.md"),
     getCopilotInstructionsContent(options)
   );
+
+  fs.writeFileSync(path.join(destPath, AGENTS_FILE), getAgentsContent(options));
 
   // CLAUDE.md
   fs.writeFileSync(path.join(destPath, "CLAUDE.md"), getClaudeContent(options));

@@ -11,6 +11,7 @@ export type TCreateProjectData = {
   auth: string;
   orm: string;
 };
+export type TUpgradeOptions = { next16?: boolean };
 export interface ICommandLine {
   createProjectFromTemplate: (
     folderName: string,
@@ -18,5 +19,5 @@ export interface ICommandLine {
   ) => Promise<any>;
   createRouteFromTemplate: (routeName: string) => Promise<any>;
   createModuleFromTemplate: () => Promise<any>;
-  upgradeProjectFromTemplate: () => Promise<any>;
+  upgradeProjectFromTemplate: (options?: TUpgradeOptions) => Promise<any>;
 }

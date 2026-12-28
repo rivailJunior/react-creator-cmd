@@ -7,7 +7,8 @@ import {
 import { IAdapterExecutor } from "../interfaces/adapter-executor";
 import { IBaseController } from "../interfaces/base-controller";
 import { ICommandLine, TCreateProjectData } from "../interfaces/command-line";
-type InitializeT = TCreateProjectData & TCreateModule & TCreateRoute;
+type InitializeT = TCreateProjectData & TCreateModule &
+  TCreateRoute & { next16?: boolean };
 
 export default class MainController implements IBaseController {
   constructor(
@@ -31,7 +32,9 @@ export default class MainController implements IBaseController {
         await this.commandLine.createRouteFromTemplate(data?.routeName);
         return await handleSuccessFeedback();
       case 'upgrade':
-        await this.commandLine.upgradeProjectFromTemplate();
+        await this.commandLine.upgradeProjectFromTemplate({
+          next16: data.next16,
+        });
         return await handleSuccessFeedback();
     }
   }

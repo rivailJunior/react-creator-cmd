@@ -1,6 +1,6 @@
-import { defineConfig, configDefaults } from "vitest/config";
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { fileURLToPath } from "url";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],

@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { auth, signOut } from '@/auth';
+import { auth, signOut } from "@/auth";
+import Link from "next/link";
 
 /**
  * Session-aware sign in/out control.
@@ -26,8 +26,8 @@ export async function UserMenu() {
       </span>
       <form
         action={async () => {
-          'use server';
-          await signOut({ redirectTo: '/' });
+          "use server";
+          await signOut({ redirectTo: "/" });
         }}
       >
         <button

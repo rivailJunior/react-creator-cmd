@@ -11,6 +11,10 @@ export interface CliFlags {
   auth?: string;
   orm?: string;
   upgrade?: boolean;
+  next16?: boolean;
+  yes?: boolean;
+  help?: boolean;
+  version?: boolean;
 }
 
 const VALID_UNITS = ['vitest', 'jest'] as const;
@@ -34,6 +38,42 @@ export const VALID_FLAG_VALUES = {
   orm: VALID_ORM,
 } as const;
 
+/** Values used by --yes for anything the user did not choose. */
+export const DEFAULT_CHOICES = {
+  name: 'my-coolest-react-app',
+  unit: 'vitest',
+  e2e: 'playwright',
+  lint: 'biome',
+  ui: 'shadcn',
+  docker: 'none',
+  storybook: 'none',
+  auth: 'none',
+  orm: 'none',
+} as const;
+
+const CHOICE_KEYS = Object.keys(
+  DEFAULT_CHOICES,
+) as (keyof typeof DEFAULT_CHOICES)[];
+
+const CLI_OPTIONS = {
+  name: { type: 'string' },
+  unit: { type: 'string' },
+  e2e: { type: 'string' },
+  lint: { type: 'string' },
+  ui: { type: 'string' },
+  docker: { type: 'string' },
+  storybook: { type: 'string' },
+  auth: { type: 'string' },
+  orm: { type: 'string' },
+  upgrade: { type: 'boolean' },
+  next16: { type: 'boolean' },
+  yes: { type: 'boolean', short: 'y' },
+  help: { type: 'boolean', short: 'h' },
+  version: { type: 'boolean', short: 'v' },
+} as const;
+
+const UPGRADE_COMMAND = 'upgrade';
+
 export const validateOption = <T extends string>(
   value: string | undefined,
   validValues: readonly T[],
@@ -49,25 +89,44 @@ export const validateOption = <T extends string>(
 export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
   const { values, positionals } = parseArgs({
     args: argv.slice(2),
-    options: {
-      name: { type: 'string' },
-      unit: { type: 'string' },
-      e2e: { type: 'string' },
-      lint: { type: 'string' },
-      ui: { type: 'string' },
-      docker: { type: 'string' },
-      storybook: { type: 'string' },
-      auth: { type: 'string' },
-      orm: { type: 'string' },
-      upgrade: { type: 'boolean' },
-    },
+    options: CLI_OPTIONS,
     allowPositionals: true,
     strict: false,
   });
 
+  for (const [flag, value] of Object.entries(values)) {
+    if (!(flag in CLI_OPTIONS)) {
+      const prefix = flag.length === 1 ? '-' : '--';
+      throw new Error(
+        `Unknown flag "${prefix}${flag}". Run with --help to see the available flags.`,
+      );
+    }
+    if (typeof value === 'string' && value.startsWith('-')) {
+      throw new Error(`--${flag} needs a value, but got "${value}".`);
+    }
+  }
+
+  const unexpected = positionals.find(
+    (value, index) => index > 0 || value !== UPGRADE_COMMAND,
+  );
+  if (unexpected !== undefined) {
+    throw new Error(
+      `Unexpected argument "${unexpected}". Use --name to set the project name.`,
+    );
+  }
+
+  const upgrade = positionals[0] === UPGRADE_COMMAND || values.upgrade === true;
+  if (values.next16 && !upgrade) {
+    throw new Error('--next16 only works with upgrade.');
+  }
+
   return {
     // `react-creator-cmd upgrade` or `--upgrade`
-    upgrade: positionals[0] === 'upgrade' || values.upgrade === true,
+    upgrade,
+    next16: values.next16 === true || undefined,
+    yes: values.yes === true || undefined,
+    help: values.help === true || undefined,
+    version: values.version === true || undefined,
     name: typeof values.name === 'string' ? values.name : undefined,
     unit: validateOption(
       values.unit as string | undefined,
@@ -92,15 +151,16 @@ export const parseCliArgs = (argv: string[] = process.argv): CliFlags => {
   };
 };
 
+export const getMissingFlags = (flags: CliFlags): string[] =>
+  CHOICE_KEYS.filter((key) => !flags[key]);
+
 export const hasAllFlags = (flags: CliFlags): boolean =>
-  Boolean(
-    flags.name &&
-    flags.unit &&
-    flags.e2e &&
-    flags.lint &&
-    flags.ui &&
-    flags.docker &&
-    flags.storybook &&
-    flags.auth &&
-    flags.orm,
-  );
+  getMissingFlags(flags).length === 0;
+
+export const withDefaultChoices = (flags: CliFlags): CliFlags => {
+  const result: CliFlags = { ...flags };
+  for (const key of CHOICE_KEYS) {
+    result[key] = flags[key] || DEFAULT_CHOICES[key];
+  }
+  return result;
+};

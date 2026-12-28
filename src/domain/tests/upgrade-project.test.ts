@@ -107,3 +107,134 @@ describe('upgradeProject', () => {
     expect(() => upgradeProject(projectDir, '9.9.9')).toThrow(/manifest/);
   });
 });
+
+describe('upgradeProject — Next.js 15 projects', () => {
+  const NEXT_15_OPTIONS: ProjectOptions = {
+    ...OPTIONS,
+    linting: 'eslint',
+    storybook: 'storybook',
+    auth: 'nextauth',
+  };
+  const NEXT_15_DEPENDENCIES = { next: '^15.1.0', 'my-lib': '1.0.0' };
+  const NEXT_15_DEV_DEPENDENCIES = {
+    eslint: '^9.17.0',
+    'eslint-config-next': '^15.1.0',
+    '@eslint/eslintrc': '^3.2.0',
+    '@playwright/test': '^1.50.0',
+    storybook: '^8.5.0',
+    '@storybook/addon-essentials': '^8.5.0',
+    '@storybook/addon-interactions': '^8.5.0',
+    '@storybook/nextjs': '^8.5.0',
+    '@storybook/react': '^8.5.0',
+    '@storybook/test': '^8.5.0',
+  };
+  const NEXT_15_SCRIPTS = { dev: 'next dev --turbopack', lint: 'next lint' };
+  const LEGACY_FILES = {
+    'src/middleware.ts': 'export default auth;',
+    'eslint.config.mjs': 'const compat = new FlatCompat();',
+    '.storybook/main.ts': 'addons: ["@storybook/addon-essentials"]',
+  };
+
+  let projectDir: string;
+  const inProject = (file: string) => path.join(projectDir, file);
+  const read = (file: string) => fs.readFileSync(inProject(file), 'utf-8');
+  const readPkg = () => readJson(inProject('package.json'));
+
+  beforeEach(() => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'rcc-next15-'));
+    projectDir = path.join(base, 'next15-app');
+    copyProject(projectDir, NEXT_15_OPTIONS);
+    fs.rmSync(inProject('src/proxy.ts'));
+    fs.rmSync(inProject('AGENTS.md'), { force: true });
+
+    const pkg = readPkg();
+    Object.assign(pkg.dependencies, NEXT_15_DEPENDENCIES);
+    Object.assign(pkg.devDependencies, NEXT_15_DEV_DEPENDENCIES);
+    Object.assign(pkg.scripts, NEXT_15_SCRIPTS);
+    fs.writeFileSync(inProject('package.json'), JSON.stringify(pkg));
+
+    const manifest = readJson(inProject('.reactcreatorrc'));
+    manifest.templateVersion = '2.5.2';
+    fs.writeFileSync(inProject('.reactcreatorrc'), JSON.stringify(manifest));
+
+    for (const [file, content] of Object.entries(LEGACY_FILES)) {
+      fs.writeFileSync(inProject(file), content);
+    }
+  });
+
+  afterEach(() => {
+    fs.rmSync(path.dirname(projectDir), { recursive: true, force: true });
+  });
+
+  const expectLegacyFilesUntouched = () => {
+    for (const [file, content] of Object.entries(LEGACY_FILES)) {
+      expect(read(file)).toBe(content);
+    }
+    expect(fs.existsSync(inProject('src/proxy.ts'))).toBe(false);
+  };
+
+  it('should keep Next 15 versions and scripts by default', () => {
+    const result = upgradeProject(projectDir, '9.9.9');
+    const pkg = readPkg();
+
+    expect(pkg.dependencies).toMatchObject(NEXT_15_DEPENDENCIES);
+    expect(pkg.scripts).toMatchObject(NEXT_15_SCRIPTS);
+    const { '@playwright/test': _old, ...heldBack } = NEXT_15_DEV_DEPENDENCIES;
+    expect(pkg.devDependencies).toMatchObject(heldBack);
+    expect(pkg.devDependencies['@playwright/test']).toBe('^1.51.1');
+    expect(result).toContain('--next16');
+    expectLegacyFilesUntouched();
+  });
+
+  it('should describe the actual Next version in refreshed agent rules', () => {
+    upgradeProject(projectDir, '9.9.9');
+    for (const file of ['CLAUDE.md', 'AGENTS.md', '.cursor/rules/project.mdc']) {
+      expect(read(file)).toContain('Next.js 15');
+      expect(read(file)).not.toContain('Next.js 16');
+      expect(read(file)).not.toContain('src/proxy.ts');
+    }
+  });
+
+  it('should bump versions and list manual steps with --next16', () => {
+    const result = upgradeProject(projectDir, '9.9.9', { next16: true });
+    const pkg = readPkg();
+
+    expect(pkg.dependencies.next).toMatch(/^\^16\./);
+    expect(pkg.dependencies['my-lib']).toBe('1.0.0');
+    expect(pkg.devDependencies['eslint-config-next']).toMatch(/^\^16\./);
+    expect(pkg.scripts.dev).toBe('next dev');
+    expect(pkg.scripts.lint).toBe('eslint .');
+    expect(pkg.devDependencies.storybook).toMatch(/^\^10\./);
+    expect(pkg.devDependencies['@storybook/react']).toBe(
+      pkg.devDependencies.storybook,
+    );
+    // Storybook 8-only packages would make npm install fail.
+    expect(pkg.devDependencies['@storybook/addon-essentials']).toBeUndefined();
+    expect(
+      pkg.devDependencies['@storybook/addon-interactions'],
+    ).toBeUndefined();
+    expect(pkg.devDependencies['@storybook/test']).toBeUndefined();
+
+    expect(result).toContain('src/proxy.ts');
+    expect(result).toContain('eslint.config.mjs');
+    expect(result).toContain('.storybook/main.ts');
+    expect(result).toContain('npx @next/codemod@canary upgrade latest');
+    expect(read('CLAUDE.md')).toContain('Next.js 16');
+    expectLegacyFilesUntouched();
+  });
+
+  it('should still apply --next16 after a plain upgrade', () => {
+    upgradeProject(projectDir, '9.9.9');
+    upgradeProject(projectDir, '9.9.9', { next16: true });
+    expect(readPkg().dependencies.next).toMatch(/^\^16\./);
+    expect(upgradeProject(projectDir, '9.9.9', { next16: true })).toContain(
+      'nothing to do',
+    );
+  });
+
+  it('should never overwrite an existing AGENTS.md', () => {
+    fs.writeFileSync(inProject('AGENTS.md'), 'hand written');
+    upgradeProject(projectDir, '9.9.9');
+    expect(read('AGENTS.md')).toBe('hand written');
+  });
+});

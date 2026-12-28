@@ -122,8 +122,11 @@ describe('Create Folder From Template', () => {
       fs.existsSync(path.join(destinationPath, 'src', 'auth.config.ts')),
     ).toBe(true);
     expect(
-      fs.existsSync(path.join(destinationPath, 'src', 'middleware.ts')),
+      fs.existsSync(path.join(destinationPath, 'src', 'proxy.ts')),
     ).toBe(true);
+    expect(
+      fs.existsSync(path.join(destinationPath, 'src', 'middleware.ts')),
+    ).toBe(false);
     expect(
       fs.existsSync(
         path.join(

@@ -1,5 +1,9 @@
 import ILogger from "../interfaces/logger";
-import { ICommandLine, TCreateProjectData } from "../interfaces/command-line";
+import {
+  ICommandLine,
+  TCreateProjectData,
+  TUpgradeOptions,
+} from "../interfaces/command-line";
 import { upgradeProject } from './usecases/upgrade-project';
 
 export default class CLI implements ICommandLine {
@@ -11,8 +15,8 @@ export default class CLI implements ICommandLine {
   ) {}
 
   private REQUIRED_ERROR = (param: string) => `${param} is required`;
-  private FEEDBACK_MESSAGE_ERROR = (path: string, error?: any) => {
-    this.logger.error(`Error occurred while creating: ${path}\n`, error);
+  private FEEDBACK_MESSAGE_ERROR = (path: string) => {
+    this.logger.error(`Error occurred while creating: ${path}`);
   };
 
   async createProjectFromTemplate(
@@ -35,7 +39,7 @@ export default class CLI implements ICommandLine {
       });
       return 'Project created';
     } catch (err) {
-      this.FEEDBACK_MESSAGE_ERROR('TEMPLATE PROJECT', err);
+      this.FEEDBACK_MESSAGE_ERROR('TEMPLATE PROJECT');
       throw err;
     }
   }
@@ -46,7 +50,7 @@ export default class CLI implements ICommandLine {
       await this.copyRouter(routeName);
       return 'Route created';
     } catch (err) {
-      this.FEEDBACK_MESSAGE_ERROR('ROUTE', err);
+      this.FEEDBACK_MESSAGE_ERROR('ROUTE');
       throw err;
     }
   }
@@ -56,18 +60,18 @@ export default class CLI implements ICommandLine {
       await this.copyHttpModule();
       return 'Module created';
     } catch (err) {
-      this.FEEDBACK_MESSAGE_ERROR('MODULE', err);
+      this.FEEDBACK_MESSAGE_ERROR('MODULE');
       throw err;
     }
   }
 
-  async upgradeProjectFromTemplate() {
+  async upgradeProjectFromTemplate(options: TUpgradeOptions = {}) {
     try {
-      const result = upgradeProject();
+      const result = upgradeProject(undefined, undefined, options);
       this.logger.success(result);
       return result;
     } catch (err) {
-      this.FEEDBACK_MESSAGE_ERROR('UPGRADE', err);
+      this.FEEDBACK_MESSAGE_ERROR('UPGRADE');
       throw err;
     }
   }
@@ -80,5 +84,5 @@ export class CommandLineMemory implements ICommandLine {
   createProjectFromTemplate: (folderName: string, data: any) => Promise<any>;
   createRouteFromTemplate: (routeName: string) => Promise<any>;
   createModuleFromTemplate: () => Promise<any>;
-  upgradeProjectFromTemplate: () => Promise<any>;
+  upgradeProjectFromTemplate: (options?: TUpgradeOptions) => Promise<any>;
 }

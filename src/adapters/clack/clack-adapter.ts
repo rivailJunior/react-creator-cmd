@@ -8,7 +8,9 @@ import { IAdapterExecutor } from "../../interfaces/adapter-executor";
 import {
   CliFlags,
   parseCliArgs,
+  getMissingFlags,
   hasAllFlags,
+  withDefaultChoices,
 } from '../../domain/usecases/parse-cli-args';
 import {
   loadReactcreatorrc,
@@ -36,12 +38,27 @@ export default class ClackAdapter implements IAdapterExecutor {
   }
 
   async init() {
+    // `react-creator-cmd upgrade` runs non-interactively inside a
+    // generated project — check before the create-project fast path.
+    if (this.flags.upgrade) {
+      return {
+        operation: ClackOperations.UPGRADE,
+        next16: this.flags.next16 === true,
+      };
+    }
+
+    if (this.flags.yes) this.flags = withDefaultChoices(this.flags);
+
+    if (!hasAllFlags(this.flags) && !process.stdin.isTTY) {
+      const missing = getMissingFlags(this.flags)
+        .map((flag) => `--${flag}`)
+        .join(', ');
+      throw new Error(
+        `Cannot prompt without an interactive terminal. Missing: ${missing}. Pass them, or use --yes to accept the defaults.`,
+      );
+    }
+
     try {
-      // `react-creator-cmd upgrade` runs non-interactively inside a
-      // generated project — check before the create-project fast path.
-      if (this.flags.upgrade) {
-        return { operation: ClackOperations.UPGRADE } as any;
-      }
       if (hasAllFlags(this.flags)) {
         return await createProject(this.flags);
       }
@@ -54,6 +71,7 @@ export default class ClackAdapter implements IAdapterExecutor {
       checkCancelation(initialQuestion);
       return await this.initializer(initialQuestion);
     } catch (err) {
+      if (err !== ClackOperations.CANCEL_OPERATION) throw err;
       clack.cancel(PromptTexts.operation.cancel);
       process.exit(0);
     }

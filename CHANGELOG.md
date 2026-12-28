@@ -2,6 +2,31 @@
 
 All notable changes to `react-creator-cmd` are documented here. This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 
+## [3.0.0]
+
+### Added
+
+- **`--yes`, `--help`, `--version`** — `--yes` fills missing choices with defaults and never prompts
+- **`AGENTS.md`** — generated in every project with shared rules for coding agents
+- **`upgrade --next16`** — moves a Next.js 15 project's `package.json` to Next.js 16 and lists the remaining manual steps
+
+### Changed
+
+- **Next.js 16** — new projects use Next.js 16 and need Node.js 20.9 or newer
+- **Storybook 10** — replaces Storybook 8; needs Node.js 20.19+ or 22.12+
+- **ESLint** — `lint` runs `eslint .` with the native flat config, since `next lint` was removed
+- **Auth overlay** — `src/middleware.ts` is now `src/proxy.ts`
+- **`upgrade`** — keeps Next.js 15 projects on 15 unless `--next16` is passed
+- **CLI arguments** — unknown flags and unexpected arguments are now errors
+- **Non-interactive runs** — no confirmation prompt when every choice is supplied; without a terminal, missing choices are an error
+
+### Fixed
+
+- Failures now exit with a non-zero code instead of being reported as a cancellation
+- Generated Biome projects pass `npm run lint` from the start
+- Generated Jest + Cypress projects no longer fail type checking in `next build`
+- Generated Jest projects resolve the `@/` import alias
+
 ## [2.4.0]
 
 ### Added

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title">
+  <title id="title">react-creator-cmd: the Next.js starter your AI agent can run</title>
+  <rect width="1200" height="320" fill="#171715"/>
+  <rect x="80" y="84" width="48" height="6" fill="#7fce7a"/>
+  <text x="76" y="176" font-family="Georgia, 'Times New Roman', serif" font-size="76" letter-spacing="-2" fill="#f2f0e9">react-creator-cmd</text>
+  <text x="80" y="236" font-family="Georgia, 'Times New Roman', serif" font-size="32" fill="#b3b0a6">The Next.js starter your AI agent can run.</text>
+</svg>

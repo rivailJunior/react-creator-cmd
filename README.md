@@ -4,7 +4,7 @@
 
 **CLI to bootstrap production-ready Next.js 16 projects — React 19, Tailwind v4, testing, Docker, Storybook, Auth, ORM, and AI assistant configs — in one command.**
 
-[![Version](https://img.shields.io/badge/version-2.5.2-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.1-blue.svg)](CHANGELOG.md)
 [![npm](https://img.shields.io/badge/npm-react--creator--cmd-red.svg)](https://www.npmjs.com/package/react-creator-cmd)
 [![License](https://img.shields.io/badge/License-ISC-green.svg)](https://choosealicense.com/licenses/isc/)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
@@ -232,7 +232,7 @@ Share stack defaults with your team — prompts for configured keys are skipped.
 
 ---
 
-## � Feature Guides
+## 📚 Feature Guides
 
 Want just one feature? Pick it in the interactive prompt or pass its flag — the rest can stay `none`. Passing a flag only skips that prompt; combine with other flags or a `.reactcreatorrc` to go fully non-interactive.
 
@@ -374,7 +374,7 @@ npx react-creator-cmd --lint eslint
 
 ---
 
-## �� AI Assistant Configs
+## 🤖 AI Assistant Configs
 
 Every generated project includes stack-aware context for AI coding assistants:
 

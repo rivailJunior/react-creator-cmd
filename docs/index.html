@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>react-creator-cmd: the Next.js starter your AI agent can run</title>
+    <meta
+      name="description"
+      content="Create a Next.js 16 app with testing, linting, CI and AI agent rules in one command. Optional shadcn/ui, Auth.js, Prisma, Drizzle, Docker and Storybook."
+    />
+    <link
+      rel="canonical"
+      href="https://rivailjunior.github.io/react-creator-cmd/"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://rivailjunior.github.io/react-creator-cmd/"
+    />
+    <meta
+      property="og:title"
+      content="The Next.js starter your AI agent can run"
+    />
+    <meta
+      property="og:description"
+      content="One command, a tested stack, and project rules your agent already understands."
+    />
+    <meta
+      property="og:image"
+      content="https://rivailjunior.github.io/react-creator-cmd/assets/og.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="react-creator-cmd: the Next.js starter your AI agent can run"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23156d12'/%3E%3Cpath d='M9 10l6 6-6 6M17 22h7' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "react-creator-cmd",
+        "description": "CLI that creates Next.js 16 projects with testing, linting, CI and AI agent rules.",
+        "url": "https://rivailjunior.github.io/react-creator-cmd/",
+        "downloadUrl": "https://www.npmjs.com/package/react-creator-cmd",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareRequirements": "Node.js 20.9 or newer",
+        "license": "https://opensource.org/license/isc-license-txt",
+        "author": {
+          "@type": "Person",
+          "name": "Rivail Pinto",
+          "url": "https://rivailpinto.com.br"
+        },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+    <style>
+      :root {
+        --background: #faf9f5;
+        --surface: #f0eee6;
+        --text: #1f1e1b;
+        --muted: #5c5a54;
+        --border: #858178;
+        --rule: #dedbd1;
+        --accent: #156d12;
+        --on-accent: #ffffff;
+        --serif:
+          Charter, 'Bitstream Charter', 'Sitka Text', Cambria, Georgia, serif;
+        --sans: system-ui, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #171715;
+          --surface: #24231f;
+          --text: #f2f0e9;
+          --muted: #b3b0a6;
+          --border: #8b877d;
+          --rule: #3a3832;
+          --accent: #7fce7a;
+          --on-accent: #10240f;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font: 1.1875rem/1.65 var(--serif);
+      }
+      header,
+      main,
+      footer {
+        width: min(100% - 2.5rem, 680px);
+        margin-inline: auto;
+      }
+      a {
+        color: var(--accent);
+        text-underline-offset: 0.2em;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .skip-link {
+        position: absolute;
+        left: -999px;
+      }
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+        padding: 0.5rem;
+        background: var(--background);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 1.5rem;
+        padding-block: 1.5rem;
+        font: 1rem var(--sans);
+      }
+      header nav {
+        display: flex;
+        gap: 1.25rem;
+      }
+      .wordmark {
+        font: 600 1.125rem var(--serif);
+        color: var(--text);
+        text-decoration: none;
+      }
+      h1 {
+        margin: clamp(3rem, 10vw, 6rem) 0 1rem;
+        font-size: clamp(2.5rem, 8vw, 4rem);
+        font-weight: 600;
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+      h2 {
+        margin: 5rem 0 0.75rem;
+        font-size: 1.875rem;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+      }
+      .lead {
+        color: var(--muted);
+        font-size: 1.375rem;
+        line-height: 1.5;
+      }
+      .snippet {
+        margin-block: 1.5rem;
+        padding: 1rem;
+        background: var(--surface);
+        border-radius: 6px;
+      }
+      .snippet pre {
+        margin: 0 0 0.875rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: 0.9375rem/1.6 var(--mono);
+      }
+      code {
+        font-family: var(--mono);
+        font-size: 0.875em;
+      }
+      pre code {
+        font-size: inherit;
+      }
+      .flag {
+        white-space: nowrap;
+      }
+      button {
+        min-height: 2.75rem;
+        padding: 0.5rem 1.125rem;
+        border: 0;
+        border-radius: 6px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font: 600 1rem var(--sans);
+        cursor: pointer;
+      }
+      form {
+        font: 1rem/1.5 var(--sans);
+      }
+      fieldset {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
+        margin: 0;
+        padding: 0.75rem 0;
+        border: 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      legend {
+        float: left;
+        width: 8.5rem;
+        padding: 0.5rem 0;
+        font-weight: 600;
+      }
+      fieldset label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        cursor: pointer;
+      }
+      input[type='radio'] {
+        width: 1.125rem;
+        height: 1.125rem;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .name-field {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        padding-block: 0.75rem;
+        border-bottom: 1px solid var(--rule);
+      }
+      .name-field label {
+        width: 10rem;
+        font-weight: 600;
+      }
+      .name-field input {
+        flex: 1 1 12rem;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--background);
+        color: var(--text);
+        font: 1rem var(--mono);
+      }
+      .name-field p {
+        flex-basis: 100%;
+        margin: 0.5rem 0 0;
+        color: var(--muted);
+        font-size: 0.9375rem;
+      }
+      .table-scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font: 1rem/1.5 var(--sans);
+      }
+      th,
+      td {
+        padding: 0.75rem 0.75rem 0.75rem 0;
+        border-bottom: 1px solid var(--rule);
+        text-align: left;
+        vertical-align: top;
+      }
+      li {
+        margin-block: 0.5rem;
+      }
+      footer {
+        margin-top: 6rem;
+        padding-block: 2rem;
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        font: 1rem var(--sans);
+      }
+      @media (max-width: 480px) {
+        legend {
+          float: none;
+          width: 100%;
+          padding-bottom: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header>
+      <a class="wordmark" href="./">react-creator-cmd</a>
+      <nav aria-label="Project links">
+        <a href="https://github.com/rivailJunior/react-creator-cmd">GitHub</a>
+        <a href="https://www.npmjs.com/package/react-creator-cmd">npm</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <h1>The Next.js starter your AI agent can run</h1>
+      <p class="lead">
+        One command, a tested stack, and project rules your agent already
+        understands.
+      </p>
+      <div class="snippet">
+        <pre><code id="quick-command">npx react-creator-cmd</code></pre>
+        <button type="button" data-copy="quick-command">Copy command</button>
+      </div>
+      <p>
+        You get a Next.js 16 app with React 19 and Tailwind CSS v4. Unit tests,
+        browser tests, linting, git hooks and a GitHub Actions workflow are
+        already set up. Requires Node.js 20.9 or newer; Storybook needs 20.19+
+        or 22.12+.
+      </p>
+
+      <h2 id="stack">Choose your stack</h2>
+      <p>
+        The command updates as you choose. It includes every choice, so it runs
+        without asking questions.
+      </p>
+      <form id="stack-form" aria-labelledby="stack">
+        <div class="name-field">
+          <label for="project-name">Project name</label>
+          <input
+            id="project-name"
+            name="name"
+            value="my-app"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-describedby="name-hint"
+          />
+          <p id="name-hint">
+            Lowercase letters, numbers and hyphens. Anything else becomes a
+            hyphen.
+          </p>
+        </div>
+        <fieldset>
+          <legend>Unit tests</legend>
+          <label
+            ><input type="radio" name="unit" value="vitest" checked />
+            Vitest</label
+          >
+          <label><input type="radio" name="unit" value="jest" /> Jest</label>
+        </fieldset>
+        <fieldset>
+          <legend>Browser tests</legend>
+          <label
+            ><input type="radio" name="e2e" value="playwright" checked />
+            Playwright</label
+          >
+          <label
+            ><input type="radio" name="e2e" value="cypress" /> Cypress</label
+          >
+        </fieldset>
+        <fieldset>
+          <legend>Linting</legend>
+          <label
+            ><input type="radio" name="lint" value="biome" checked />
+            Biome</label
+          >
+          <label
+            ><input type="radio" name="lint" value="eslint" /> ESLint +
+            Prettier</label
+          >
+        </fieldset>
+        <fieldset>
+          <legend>Components</legend>
+          <label
+            ><input type="radio" name="ui" value="shadcn" checked />
+            shadcn/ui</label
+          >
+          <label><input type="radio" name="ui" value="none" /> None</label>
+        </fieldset>
+        <fieldset>
+          <legend>Docker</legend>
+          <label><input type="radio" name="docker" value="docker" /> Yes</label>
+          <label
+            ><input type="radio" name="docker" value="none" checked /> No</label
+          >
+        </fieldset>
+        <fieldset>
+          <legend>Storybook</legend>
+          <label
+            ><input type="radio" name="storybook" value="storybook" />
+            Yes</label
+          >
+          <label
+            ><input type="radio" name="storybook" value="none" checked />
+            No</label
+          >
+        </fieldset>
+        <fieldset>
+          <legend>Auth</legend>
+          <label
+            ><input type="radio" name="auth" value="nextauth" /> Auth.js</label
+          >
+          <label
+            ><input type="radio" name="auth" value="none" checked /> None</label
+          >
+        </fieldset>
+        <fieldset>
+          <legend>Database</legend>
+          <label><input type="radio" name="orm" value="prisma" /> Prisma</label>
+          <label
+            ><input type="radio" name="orm" value="drizzle" /> Drizzle</label
+          >
+          <label
+            ><input type="radio" name="orm" value="none" checked /> None</label
+          >
+        </fieldset>
+      </form>
+      <div class="snippet">
+        <pre><code id="stack-command">npx react-creator-cmd --name my-app --unit vitest --e2e playwright --lint biome --ui shadcn --docker none --storybook none --auth none --orm none</code></pre>
+        <button type="button" data-copy="stack-command">Copy command</button>
+      </div>
+
+      <h2>Use it with your agent</h2>
+      <p>
+        Paste this into Claude, Codex, Cursor, Gemini, Windsurf, Devin or any
+        agent that can run terminal commands. Replace the last line with your
+        app.
+      </p>
+      <div class="snippet">
+        <pre><code id="agent-prompt">Create a new Next.js app with react-creator-cmd.
+Run `npx react-creator-cmd --help` to see the flags, then choose the ones that fit my request.
+Pass --yes so it runs without prompts. When it finishes, read AGENTS.md in the new project and follow it.
+
+I want: a task tracker with GitHub sign-in and Postgres.</code></pre>
+        <button type="button" data-copy="agent-prompt">Copy prompt</button>
+      </div>
+      <p>
+        Every project includes <code>AGENTS.md</code> and rules for Claude Code,
+        Cursor, Windsurf and GitHub Copilot. They describe the stack you picked,
+        so your agent knows which test runner, linter and conventions to use.
+      </p>
+
+      <h2>How it compares with create-next-app</h2>
+      <p>
+        <code>create-next-app</code> is the official starting point, and it also
+        supports Tailwind, Biome and <code>AGENTS.md</code>. The difference is
+        how much is set up for you.
+      </p>
+      <div
+        class="table-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Comparison with create-next-app"
+      >
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Choose create-next-app if you want</th>
+              <th scope="col">Choose react-creator-cmd if you want</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>The smallest official setup</td>
+              <td>Unit and browser tests from the first commit</td>
+            </tr>
+            <tr>
+              <td>pnpm, Yarn or Bun</td>
+              <td>CI, git hooks and checked environment variables</td>
+            </tr>
+            <tr>
+              <td>JavaScript or the Pages Router</td>
+              <td>
+                Auth.js, Prisma, Drizzle, Docker or Storybook set up by a flag
+              </td>
+            </tr>
+            <tr>
+              <td>An official example as your base</td>
+              <td>A command that refreshes the project setup later</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Keep it up to date</h2>
+      <p>
+        Run this inside a project you generated earlier. It refreshes the CI
+        workflow, agent rules and package versions, and leaves your source code
+        alone.
+      </p>
+      <div class="snippet">
+        <pre><code id="upgrade-command">npx react-creator-cmd upgrade</code></pre>
+        <button type="button" data-copy="upgrade-command">Copy command</button>
+      </div>
+      <p>
+        Projects on Next.js 15 stay there unless you add <code>--next16</code>.
+      </p>
+    </main>
+
+    <footer>
+      Made by <a href="https://rivailpinto.com.br">Rivail Pinto</a>. Open source
+      under the ISC license.
+    </footer>
+    <p
+      id="copy-status"
+      role="status"
+      style="
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+      "
+    ></p>
+
+    <script>
+      const COPY_FEEDBACK_MS = 2000;
+      const FALLBACK_NAME = 'my-app';
+      const STACK_FLAGS = [
+        'unit',
+        'e2e',
+        'lint',
+        'ui',
+        'docker',
+        'storybook',
+        'auth',
+        'orm',
+      ];
+      const form = document.getElementById('stack-form');
+      const stackCommand = document.getElementById('stack-command');
+      const copyStatus = document.getElementById('copy-status');
+
+      // The name ends up in a shell command, so only safe characters get through.
+      const toProjectName = (value) =>
+        value
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || FALLBACK_NAME;
+
+      const updateCommand = () => {
+        const choices = new FormData(form);
+        const flags = STACK_FLAGS.flatMap((flag) => {
+          const part = document.createElement('span');
+          part.className = 'flag';
+          part.textContent = `--${flag} ${choices.get(flag)}`;
+          return [' ', part];
+        });
+        stackCommand.replaceChildren(
+          `npx react-creator-cmd --name ${toProjectName(choices.get('name'))}`,
+          ...flags,
+        );
+      };
+
+      const handleCopy = async ({ currentTarget: button }) => {
+        const source = document.getElementById(button.dataset.copy);
+        const label = button.dataset.label || button.textContent;
+        button.dataset.label = label;
+        try {
+          await navigator.clipboard.writeText(source.textContent);
+          button.textContent = 'Copied';
+          copyStatus.textContent = 'Copied to clipboard';
+        } catch {
+          window.getSelection().selectAllChildren(source);
+          button.textContent = 'Selected, press copy';
+          copyStatus.textContent =
+            'Could not copy. The text is selected so you can copy it.';
+        }
+        setTimeout(() => {
+          button.textContent = label;
+          copyStatus.textContent = '';
+        }, COPY_FEEDBACK_MS);
+      };
+
+      form.addEventListener('input', updateCommand);
+      form.addEventListener('submit', (event) => event.preventDefault());
+      document
+        .querySelectorAll('[data-copy]')
+        .forEach((button) => button.addEventListener('click', handleCopy));
+      updateCommand();
+    </script>
+  </body>
+</html>

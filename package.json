@@ -1,6 +1,6 @@
 {
   "name": "react-creator-cmd",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "CLI to bootstrap Next.js 16 projects with React 19, Tailwind v4, testing, AI assistant configs, and modern tooling",
   "keywords": [
     "react",

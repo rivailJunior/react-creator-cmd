@@ -2,6 +2,20 @@
 
 All notable changes to `react-creator-cmd` are documented here. This project adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 
+## [3.0.2]
+
+### Added
+
+- **Landing page** — `docs/index.html`, with a stack picker that builds the command
+
+### Changed
+
+- **README** — shorter, with a prompt to paste into a coding agent and a comparison with `create-next-app`
+
+### Fixed
+
+- Agent skill listed the wrong default project name
+
 ## [3.0.1]
 
 ### Added

@@ -25,7 +25,7 @@ Translate plain requests into these flag values. Every flag accepts only the val
 
 | Request hint                       | Flag          | Values                          | Default (`--yes`) |
 | ---------------------------------- | ------------- | ------------------------------- | ----------------- |
-| project name                       | `--name`      | any kebab-case name             | `my-nextjs-app`   |
+| project name                       | `--name`      | any kebab-case name             | `my-coolest-react-app` |
 | "vitest" / "jest"                  | `--unit`      | `vitest` \| `jest`              | `vitest`          |
 | "playwright" / "cypress"           | `--e2e`       | `playwright` \| `cypress`       | `playwright`      |
 | "biome" / "eslint" (+prettier)     | `--lint`      | `biome` \| `eslint`             | `biome`           |
